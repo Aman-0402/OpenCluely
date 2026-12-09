@@ -133,6 +133,13 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         updateSpeechFieldStates();
+
+        // No Gemini key yet: jump straight to the Gemini tab and focus the field
+        const savedKey = (settings.geminiKey || "").trim();
+        if (!savedKey || savedKey === "your_gemini_api_key_here") {
+            selectTab("ai");
+            if (geminiKeyInput) setTimeout(() => geminiKeyInput.focus(), 50);
+        }
     };
 
     // Load settings when window opens
