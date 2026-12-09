@@ -1,8 +1,10 @@
 /**
  * Automatic updates for installed (packaged) builds.
  *
- * Checks the GitHub releases of the repo set in package.json "build.publish",
- * downloads a newer version in the background, and asks before restarting.
+ * Checks the releases of the PRIVATE repo set in package.json "build.publish"
+ * (Aman-0402/GhostCue-releases), using a read-only token that `npm run feed:build`
+ * bakes into src/core/update-token.js (git-ignored). Downloads a newer version in
+ * the background and asks before restarting.
  * Does nothing when running from source (npm start) or when the user sets
  * GHOSTCUE_DISABLE_UPDATES=1.
  */
@@ -13,6 +15,19 @@ function initAutoUpdate({ app, dialog, logger }) {
   if (!app.isPackaged || process.env.GHOSTCUE_DISABLE_UPDATES === '1') {
     return null;
   }
+
+  let token = '';
+  try {
+    ({ token } = require('./update-token'));
+  } catch (_) {
+    // Builds made without `npm run feed:build` have no token, so no feed access.
+  }
+  if (!token) {
+    logger.info('Auto-update off: this build has no update token');
+    return null;
+  }
+  // electron-updater reads GH_TOKEN for a private GitHub feed (providerFactory.js).
+  process.env.GH_TOKEN = token;
 
   let autoUpdater;
   try {

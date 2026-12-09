@@ -21,7 +21,7 @@ Do not rename them. Everything user-facing says GhostCue; appId is `com.ghostcue
 - **Speech**: Local Whisper (Python CLI, via `.venv-whisper`) or Azure Speech — optional, picked via `SPEECH_PROVIDER`
 - **UI**: Plain HTML/CSS/JS windows (no framework) — `index.html`, `chat.html`, `llm-response.html`, `onboarding.html`, `settings.html`
 - **Styling**: Tailwind CSS (`tailwind.config.js`, `src/input.css`) + `src/styles/common.css`
-- **Packaging**: electron-builder (`npm run build:win|mac|linux`); auto-update via `electron-updater` (GitHub provider)
+- **Packaging**: electron-builder (`npm run build:win|mac|linux`); auto-update via `electron-updater` (private GitHub feed, see Releasing)
 - **Tests**: Node's built-in runner, `npm test` (`node --test tests/*.test.js` — the glob is required on Node 22)
 - **Logging**: winston + winston-daily-rotate-file (`src/core/logger.js`)
 
@@ -62,7 +62,7 @@ src/
     logger.js                 # winston logger factory (createServiceLogger)
     whisper-installer.js       # bootstraps local Whisper venv (optionally installs CUDA torch first via torchIndex)
     system-profile.js          # detects CPU/RAM/GPU/driver/Python/VC++ runtime; recommends a Whisper model + install plan; installs Python
-    updater.js                 # electron-updater wiring (packaged builds only; GHOSTCUE_DISABLE_UPDATES=1 turns it off)
+    updater.js                 # electron-updater wiring (packaged builds that have an update token only; GHOSTCUE_DISABLE_UPDATES=1 turns it off)
   managers/
     session.manager.js        # conversation/session memory
     window.manager.js          # creates/shows/hides/broadcasts to the 4 windows (main, chat, llmResponse, settings)
@@ -133,11 +133,19 @@ aman.png                      # the product logo (1254x1254); source for build/i
 
 **Delivery is private. The site offers no download.** Visitors buy or try through WhatsApp or a call (`+91 98521 04967`); the installer goes to buyers by hand (WhatsApp, Drive, etc.). The public `v1.0.0` GitHub release was deleted on purpose, so do not recreate a public release for the installer. The git tag `v1.0.0` still exists.
 
-1. `npm test`, then build with the command above and sanity-launch `dist/win-unpacked/GhostCue.exe` (isolated `--user-data-dir`).
+**Private update feed**: installers are published to the private repo `Aman-0402/GhostCue-releases` (releases only). Installed apps check it with a read-only token baked into the build.
+- Setup once: create a fine-grained GitHub token (Repository access: only `GhostCue-releases`; permission Contents: Read-only) and put `GHOSTCUE_UPDATE_TOKEN=...` in `.feed.env` (git-ignored; also excluded from the installer).
+- `npm run feed:build` writes the token into `src/core/update-token.js` (git-ignored, deleted after the build) and builds `dist/GhostCue-Setup-<version>.exe`, its `.blockmap` and `latest.yml`.
+- `npm run feed:publish` creates/updates release `v<version>` in the private repo and uploads those three files. Bump `version` in `package.json` first or installed apps see no update.
+- Builds made any other way (`npm run build:win`) have no token, so auto-update is off in them.
+- The token ships in every installer and can be extracted. It can only read the releases repo, which buyers already have the contents of. If it leaks, revoke it on GitHub, make a new one, and ship a new build by hand.
+- Copies installed before this feed existed (v1.0.0) point at the old public repo and never update. Give those users the next installer by hand once.
+
+1. `npm test`, then build and sanity-launch `dist/win-unpacked/GhostCue.exe` (isolated `--user-data-dir`).
 2. `sha256sum` the exe and put the hash in `downloads/SHA256SUMS.txt`. Send buyers the hash with the file. The hash is not on the website.
-3. Keep the installer in `downloads/` (git-ignored). Never upload it to a public GitHub release or commit it.
+3. Keep a copy of each installer in `downloads/` (git-ignored). Never upload it to a public GitHub release or commit it.
 4. **Pushing a `v*` tag runs `release.yml`, which builds and publishes a public release with the exe.** Do not push version tags unless you want that.
-5. **Auto-update is broken for installed copies**: `electron-updater` reads `latest.yml` from public GitHub releases, and there are none now. Installed apps will find no update. Fixing this needs a private update feed (generic provider on your own host) or manual re-delivery. Until then, ship updates by sending the new installer.
+5. First-time buyers still get the installer by hand (the private repo has no public link). Updates after that arrive automatically.
 6. Landing page: `https://aman-0402.github.io/GhostCue/`, seven static pages built from `webapp/*.html` (hand-edited). Deployed by `pages.yml` on pushes touching `webapp/**`. Pages on a private repo needs a paid plan, so the repo stays public (Apache-2.0, so the source is public too).
 7. The installer is unsigned: SmartScreen shows "Unknown publisher" until a code-signing certificate is bought. Open items live in `docs/RELEASE-CHECKLIST.md`.
 8. Two `gh` repos exist here: `origin` is `Aman-0402/GhostCue`, `upstream` is `TechyCSR/OpenCluely`, and bare `gh` commands resolve to **upstream**. Always pass `-R Aman-0402/GhostCue` (e.g. `gh release ...`).

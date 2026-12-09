@@ -56,3 +56,7 @@ desktop.ini
 
 # Personal VS Code settings
 .vscode/settings.json
+
+# Private update feed: read token baked into builds, and its local settings
+.feed.env
+src/core/update-token.js

@@ -18,6 +18,8 @@
     "clean": "rm -rf dist/",
     "rebuild": "npm run clean && npm run build",
     "release": "npm run clean && npm run build:all",
+    "feed:build": "node scripts/feed.js build",
+    "feed:publish": "node scripts/feed.js publish",
     "postinstall": "electron-builder install-app-deps"
   },
   "author": {
@@ -53,7 +55,8 @@
       {
         "provider": "github",
         "owner": "Aman-0402",
-        "repo": "GhostCue"
+        "repo": "GhostCue-releases",
+        "private": true
       }
     ],
     "directories": {
@@ -71,6 +74,7 @@
       "!*.md",
       "!.git/**/*",
       "!.env*",
+      "!.feed.env",
       "!.venv-whisper/**/*",
       "!.whisper-models/**/*",
       "!bin/**/*",

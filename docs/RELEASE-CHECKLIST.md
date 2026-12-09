@@ -7,7 +7,7 @@ Status key: DONE = in the code now. YOU = needs your account, money or a decisio
 - DONE Content-Security-Policy on every window, npm audit fixes, working code highlighting
 - DONE System scan, hardware-based model recommendation, guided setup and API key help
 - DONE Question-only voice answers with a configurable pause
-- DONE Automatic updates from GitHub releases (installed builds only). Not working now: no public releases. Needs a private update feed
+- DONE Automatic updates from GitHub releases (installed builds only). Now from the private repo GhostCue-releases with a baked-in read-only token (npm run feed:build / feed:publish)
 - DONE Unit tests (`npm test`)
 - DONE Visual C++ runtime prompt in the Windows installer
 - LATER Encrypt the saved API key with the OS keychain (Electron safeStorage)
@@ -27,4 +27,5 @@ Status key: DONE = in the code now. YOU = needs your account, money or a decisio
 - DONE Landing page draft in `webapp/` (real screenshots, no invented numbers or reviews)
 - YOU Landing page: add the price once you decide it, a demo video, a custom domain, and host it (GitHub Pages, Vercel or Netlify)
 - YOU Test the installer on clean machines: no Python, 8 GB RAM, AMD or Intel graphics only, offline
+- YOU Create the read-only update token and put it in .feed.env (see AGENTS.md, Releasing)
 - DONE Delivery is private: no public release, the site sends buyers to WhatsApp (+91 98521 04967) and the installer is sent by hand
