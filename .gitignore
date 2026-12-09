@@ -1,9 +1,55 @@
+# Dependencies
 node_modules/
+
+# Build output and installers
+dist/
+out/
+downloads/*.exe
+*.exe
+*.msi
+*.dmg
+*.pkg
+*.deb
+*.rpm
+*.AppImage
+*.blockmap
+latest*.yml
+builder-debug.yml
+
+# Secrets and signing keys: never commit these
 .env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.p12
+*.cer
+*.crt
+*.jks
+*.keystore
+*.p8
+secrets/
+credentials.json
+
+# Local data created at run time
 .venv-whisper/
 .whisper-models/
+*.pt
 eng.traineddata
-dist/
 bin/
-.DS_Store
 *.log
+logs/
+tmp/
+.cache/
+coverage/
+
+# Python
+__pycache__/
+*.pyc
+
+# Editor and OS
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
