@@ -45,8 +45,8 @@ class WindowManager {
         title: 'OpenCluely'
       },
       chat: {
-        width: 500,
-        height: 700,
+        width: 420,
+        height: 320,
         file: 'chat.html',
         title: 'Chat'
       },
@@ -233,6 +233,13 @@ class WindowManager {
     const window = await this.createWindow('chat');
     this.windows.set('chat', window);
     window.hide();
+    // Let the main bar reflect whether chat is open
+    const notify = (visible) => {
+      const main = this.windows.get('main');
+      if (main && !main.isDestroyed()) main.webContents.send('chat-visibility', { visible });
+    };
+    window.on('show', () => notify(true));
+    window.on('hide', () => notify(false));
     return window;
   }
 
@@ -709,7 +716,7 @@ class WindowManager {
     
     const positions = {
       main: { x: displayX + 50, y: displayY + topMargin },
-      chat: { x: displayX + screenWidth - windowWidth - 50, y: displayY + topMargin },
+      chat: { x: displayX + 20, y: displayY + topMargin + 50 }, // left side, below the main bar
       llmResponse: { x: displayX + (screenWidth - windowWidth) / 2, y: displayY + topMargin },
       settings: { x: displayX + (screenWidth - windowWidth) / 2, y: displayY + topMargin }
     };
@@ -1403,6 +1410,33 @@ class WindowManager {
     this.windows.delete('onboarding');
   }
 
+  /**
+   * Fit the chat window to its content. Docked on the left side of the
+   * screen, never larger than 45% of the work area in either direction.
+   */
+  fitChatWindow(width, height) {
+    const win = this.windows.get('chat');
+    if (!win || win.isDestroyed() || this.isScreenBeingShared) return;
+
+    const display = this.currentDisplay || screen.getPrimaryDisplay();
+    const { x, y, width: screenW, height: screenH } = display.workArea || display.workAreaSize;
+    const maxW = Math.floor(screenW * 0.45);
+    const maxH = Math.floor(screenH * 0.45);
+    const minW = Math.min(320, maxW);
+    const minH = Math.min(220, maxH);
+    const w = Math.max(minW, Math.min(maxW, Math.round(Number(width) || minW)));
+    const h = Math.max(minH, Math.min(maxH, Math.round(Number(height) || minH)));
+
+    win.setMinimumSize(minW, minH);
+    win.setMaximumSize(maxW, maxH);
+
+    const topY = y + 70; // below the main bar
+    const newX = x + 20;
+    const newY = Math.max(topY, Math.min(topY, y + screenH - h));
+    win.setBounds({ x: Math.round(newX), y: Math.round(newY), width: w, height: h });
+    logger.debug('Chat window fitted', { width: w, height: h, maxW, maxH });
+  }
+
   expandLLMWindow(contentMetrics = null) {
     const llmWindow = this.windows.get('llmResponse');
     if (!llmWindow || this.isScreenBeingShared) return;
@@ -1650,8 +1684,8 @@ class WindowManager {
             newY = displayY + topMargin;
             break;
           case 'chat':
-            newX = displayX + displayWidth - windowWidth - 50;
-            newY = displayY + topMargin;
+            newX = displayX + 20;
+            newY = displayY + topMargin + 50;
             break;
           case 'skills':
             newX = displayX + 50;

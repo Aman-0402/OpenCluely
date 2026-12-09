@@ -65,6 +65,7 @@
       .command-item.recording i { animation: oc-pulse 1.6s var(--oc-ease) infinite; }
       @keyframes oc-pulse { 50% { opacity: 0.45; } }
 
+      #chatButton.is-open { background: var(--oc-surface-3); color: var(--oc-text); }
       #skillIndicator span { color: var(--oc-text); font-weight: 600; }
       #skillIndicator.non-interactive { opacity: 0.7; }
 
@@ -181,6 +182,10 @@
         <span>DSA</span>
       </div>
       <div class="command-separator"></div>
+      <div class="command-item" id="chatButton" title="Open or close chat (Ctrl/Cmd+Shift+C)" role="button" aria-label="Open or close chat">
+        <i class="fas fa-comments"></i>
+        <span>Chat</span>
+      </div>
       <div class="command-item" id="settingsButton" title="Settings and API key (Ctrl/Cmd+,)" role="button" aria-label="Open settings">
         <i class="fas fa-gear"></i>
       </div>

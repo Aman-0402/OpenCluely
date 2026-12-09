@@ -1082,6 +1082,38 @@
         });
       }
 
+      // ---- Auto-fit the window to the content (main caps it at 45% of the screen) ----
+      (function () {
+        const header = document.querySelector('.chat-header');
+        const composer = document.querySelector('.chat-input');
+        let timer = null;
+        let lastW = 0, lastH = 0;
+        const fit = () => {
+          if (!window.electronAPI || !window.electronAPI.resizeChatWindow || !chatMessages) return;
+          const first = chatMessages.firstElementChild;
+          const last = chatMessages.lastElementChild;
+          let contentH = 0;
+          if (first && last) {
+            const top = chatMessages.getBoundingClientRect().top;
+            contentH = last.getBoundingClientRect().bottom - top + chatMessages.scrollTop;
+          }
+          const pad = 32; // chat-messages vertical padding
+          const chrome = (header ? header.offsetHeight : 44) + (composer ? composer.offsetHeight : 80) + 2;
+          let wantH = Math.ceil(contentH + pad + chrome);
+          let widest = 0;
+          chatMessages.querySelectorAll('pre').forEach((p) => { widest = Math.max(widest, p.scrollWidth); });
+          const wantW = Math.ceil(Math.max(420, widest + 32 + 24));
+          if (Math.abs(wantW - lastW) < 4 && Math.abs(wantH - lastH) < 4) return;
+          lastW = wantW; lastH = wantH;
+          window.electronAPI.resizeChatWindow(wantW, wantH);
+        };
+        const schedule = () => { clearTimeout(timer); timer = setTimeout(fit, 120); };
+        if (chatMessages) {
+          new MutationObserver(schedule).observe(chatMessages, { childList: true, subtree: true, characterData: true });
+        }
+        window.addEventListener('load', schedule);
+      })();
+
       // ---- Hide / menu / quit ----
       (function () {
         const menuBtn = document.getElementById('menuBtn');

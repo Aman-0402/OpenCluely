@@ -369,6 +369,27 @@ class MainWindowUI {
         }
 
         // Info button / shortcuts popover
+        // Chat button toggles the chat window (open / close)
+        this.chatButton = document.getElementById('chatButton');
+        if (this.chatButton) {
+            this.chatButton.addEventListener('click', () => {
+                if (this.isInteractive && window.electronAPI && window.electronAPI.switchToChat) {
+                    window.electronAPI.switchToChat();
+                }
+            });
+            if (window.electronAPI && window.electronAPI.onChatVisibility) {
+                window.electronAPI.onChatVisibility((event, data) => {
+                    const open = !!(data && data.visible);
+                    this.chatButton.classList.toggle('is-open', open);
+                    const label = this.chatButton.querySelector('span');
+                    if (label) label.textContent = open ? 'Close chat' : 'Chat';
+                    this.chatButton.title = open ? 'Close chat (Ctrl/Cmd+Shift+C)' : 'Open chat (Ctrl/Cmd+Shift+C)';
+                    // bar width changed with the label
+                    this.resizeWindowToContent();
+                });
+            }
+        }
+
         // Gear button opens Settings (API key, voice, etc.)
         this.settingsButton = document.getElementById('settingsButton');
         if (this.settingsButton) {

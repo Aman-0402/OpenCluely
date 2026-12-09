@@ -580,6 +580,11 @@ class ApplicationController {
       return { success: true };
     });
 
+    ipcMain.handle("resize-chat-window", (event, { width, height }) => {
+      windowManager.fitChatWindow(width, height);
+      return { success: true };
+    });
+
     ipcMain.handle("move-window", (event, { deltaX, deltaY }) => {
       const mainWindow = windowManager.getWindow("main");
       if (mainWindow) {
