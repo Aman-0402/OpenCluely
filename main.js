@@ -125,7 +125,9 @@ class ApplicationController {
     this._utteranceBuffer = "";
     this._utteranceTimer = null;
     this._utteranceDispatchInFlight = false;
-    this._utteranceCoalesceMs = 800;
+    // How long to wait after the speaker stops before answering. Overridden by
+    // the LISTEN_PAUSE_MS setting; see getListenPauseMs().
+    this._utteranceCoalesceMs = 1800;
 
     // First-run onboarding: detects missing .env / API key and triggers
     // a settings-window prompt on first launch so users don't have to
@@ -1330,7 +1332,16 @@ class ApplicationController {
     this._utteranceTimer = setTimeout(() => {
       this._utteranceTimer = null;
       this.dispatchCoalescedUtterance();
-    }, this._utteranceCoalesceMs);
+    }, this.getListenPauseMs());
+  }
+
+  /** Pause (ms) after the last fragment before the utterance is sent. */
+  getListenPauseMs() {
+    const configured = parseInt(process.env.LISTEN_PAUSE_MS, 10);
+    if (Number.isFinite(configured) && configured >= 300 && configured <= 8000) {
+      return configured;
+    }
+    return this._utteranceCoalesceMs;
   }
 
   /**
@@ -1403,26 +1414,70 @@ class ApplicationController {
       // A unique messageId ties the start/chunk/final events to one bubble so
       // the UI never duplicates or interleaves concurrent responses.
       this._responseSeq = (this._responseSeq || 0) + 1;
-      messageId = `tr-${Date.now()}-${this._responseSeq}`;
-      this.sendToVoiceResponseWindows("transcription-llm-response-start", {
-        messageId,
-        skill: this.activeSkill
-      });
-      if (this.shouldShowVoiceOverlay()) {
-        windowManager.showLLMLoading();
-      }
+      const candidateId = `tr-${Date.now()}-${this._responseSeq}`;
+
+      // Live-listening mode: the model answers real questions and replies with
+      // the IGNORE marker for everything else (small talk, narration). Hold the
+      // UI back until the first characters show which of the two it is, so an
+      // ignored utterance never flashes an empty bubble or overlay.
+      const IGNORE_MARKER = "[[IGNORE]]";
+      let streamed = "";
+      let announced = false;
+      const announce = () => {
+        if (announced) return;
+        announced = true;
+        messageId = candidateId;
+        this.sendToVoiceResponseWindows("transcription-llm-response-start", {
+          messageId,
+          skill: this.activeSkill
+        });
+        if (this.shouldShowVoiceOverlay()) {
+          windowManager.showLLMLoading();
+        }
+        if (streamed) {
+          this.sendToVoiceResponseWindows("transcription-llm-response-chunk", {
+            messageId,
+            delta: streamed
+          });
+        }
+      };
       const llmResult = await llmService.processTranscriptionWithIntelligentResponseStream(
         cleanText,
         this.activeSkill,
         sessionHistory.recent,
         needsProgrammingLanguage ? this.codingLanguage : null,
         (delta) => {
-          this.sendToVoiceResponseWindows("transcription-llm-response-chunk", {
-            messageId,
-            delta
-          });
-        }
+          if (announced) {
+            this.sendToVoiceResponseWindows("transcription-llm-response-chunk", {
+              messageId,
+              delta
+            });
+            return;
+          }
+          streamed += delta;
+          const head = streamed.trimStart();
+          // Still a possible prefix of the marker: keep waiting.
+          if (head.length < IGNORE_MARKER.length && IGNORE_MARKER.startsWith(head)) {
+            return;
+          }
+          if (!head.startsWith(IGNORE_MARKER)) {
+            announce();
+          }
+        },
+        { listenMode: true }
       );
+
+      if (String(llmResult.response || "").trimStart().startsWith(IGNORE_MARKER)) {
+        logger.info("Transcription ignored: not a question for the user", {
+          textPreview: cleanText.substring(0, 80)
+        });
+        this.sendToVoiceResponseWindows("transcription-ignored", { text: cleanText });
+        return;
+      }
+      if (!announced) {
+        // Short answer that ended before the marker check resolved.
+        announce();
+      }
       llmResult.metadata = { ...llmResult.metadata, messageId };
 
       // Add LLM response to session memory
@@ -1461,6 +1516,12 @@ class ApplicationController {
       // Try to provide a fallback response
       try {
         const fallbackResult = llmService.generateIntelligentFallbackResponse(text, this.activeSkill);
+        // Offline/failed call on something that was not even a question: stay
+        // quiet instead of posting an "I'm listening" bubble for every sentence.
+        if (/^Yeah, I'm listening/.test(fallbackResult.response)) {
+          this.sendToVoiceResponseWindows("transcription-ignored", { text });
+          return;
+        }
         // Carry the streaming messageId so the target replaces the live
         // bubble instead of leaving it stuck and appending a duplicate.
         if (messageId) {
@@ -1680,6 +1741,7 @@ class ApplicationController {
         (process.env.WHISPER_MANUAL_CAPTURE === "true" ? "manual" : "vad"),
       whisperResponseTarget: process.env.WHISPER_RESPONSE_TARGET || "both",
       audioSource: ["mic", "system", "both"].includes(process.env.AUDIO_SOURCE) ? process.env.AUDIO_SOURCE : "system",
+      listenPauseMs: String(this.getListenPauseMs()),
       whisperSegmentMs: process.env.WHISPER_SEGMENT_MS || "4000",
       geminiKey: process.env.GEMINI_API_KEY || "",
 
@@ -1741,6 +1803,12 @@ class ApplicationController {
       }
       if (["mic", "system", "both"].includes(settings.audioSource)) {
         envUpdates.AUDIO_SOURCE = settings.audioSource;
+      }
+      if (settings.listenPauseMs !== undefined) {
+        const pause = parseInt(settings.listenPauseMs, 10);
+        if (Number.isFinite(pause) && pause >= 300 && pause <= 8000) {
+          envUpdates.LISTEN_PAUSE_MS = String(pause);
+        }
       }
       if (["chat", "overlay", "both"].includes(settings.whisperResponseTarget)) {
         envUpdates.WHISPER_RESPONSE_TARGET = settings.whisperResponseTarget;

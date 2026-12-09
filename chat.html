@@ -989,6 +989,13 @@
           addMessage('Session memory has been cleared', 'system');
         });
 
+        // Speech that was not a question: drop the thinking dots, show nothing
+        if (whysperAPI.onTranscriptionIgnored) {
+          whysperAPI.onTranscriptionIgnored(() => {
+            try { hideThinkingIndicator(); } catch (_) {}
+          });
+        }
+
         // Replace transcription LLM handler to store text + snippets
         whysperAPI.onTranscriptionLlmResponse((event, data) => {
           if (data && data.response) {
