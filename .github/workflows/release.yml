@@ -185,9 +185,9 @@ jobs:
 
           > **macOS:** no pre-built build is shipped. The app is unsigned/un-notarized, so macOS Gatekeeper blocks it as "damaged". Run GhostCue from source instead:
           > ```bash
-          > git clone https://github.com/Aman-0402/OpenCluely && cd OpenCluely && ./setup.sh
+          > git clone https://github.com/Aman-0402/GhostCue && cd GhostCue && ./setup.sh
           > ```
-          > Requires Node.js 18+. See the [README](https://github.com/Aman-0402/OpenCluely#quick-start) for details.
+          > Requires Node.js 18+. See the [README](https://github.com/Aman-0402/GhostCue#quick-start) for details.
 
           ## First Run
 
