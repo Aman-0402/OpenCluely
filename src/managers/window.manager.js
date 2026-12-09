@@ -42,7 +42,7 @@ class WindowManager {
         height: 35,
         useContentSize: true,
         file: 'index.html',
-        title: 'Echoly'
+        title: 'GhostCue'
       },
       chat: {
         width: 460,
@@ -78,7 +78,7 @@ class WindowManager {
         width: 560,
         height: 680,
         file: 'onboarding.html',
-        title: 'Welcome to Echoly',
+        title: 'Welcome to GhostCue',
         frame: false,
         titleBarStyle: 'hidden',
         transparent: true,

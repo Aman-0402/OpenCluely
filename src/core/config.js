@@ -4,16 +4,16 @@ const os = require('os');
 class ConfigManager {
   constructor() {
     this.env = process.env.NODE_ENV || 'development';
-    this.appDataDir = path.join(os.homedir(), '.Echoly');
+    this.appDataDir = path.join(os.homedir(), '.GhostCue');
     this.loadConfiguration();
   }
 
   loadConfiguration() {
     this.config = {
       app: {
-        name: 'Echoly',
+        name: 'GhostCue',
         version: '1.0.0',
-        processTitle: 'Echoly',
+        processTitle: 'GhostCue',
         dataDir: this.appDataDir,
         isDevelopment: this.env === 'development',
         isProduction: this.env === 'production'

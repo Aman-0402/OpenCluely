@@ -1,4 +1,4 @@
-Echoly
+GhostCue
 Copyright 2026 Aman
 
 This product is a modified version of OpenCluely, originally created by
@@ -7,7 +7,7 @@ Apache License, Version 2.0 (see LICENSE).
 
 Changes in this version include a redesigned interface, system-audio
 listening, area capture, automatic language detection, a hardware scan with
-setup recommendations, and the rename to Echoly.
+setup recommendations, and the rename to GhostCue.
 
 Third-party software bundled with or installed by this product keeps its own
 license: Electron (MIT), Google Gen AI SDK (Apache-2.0), OpenAI Whisper (MIT),

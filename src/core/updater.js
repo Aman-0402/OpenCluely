@@ -4,13 +4,13 @@
  * Checks the GitHub releases of the repo set in package.json "build.publish",
  * downloads a newer version in the background, and asks before restarting.
  * Does nothing when running from source (npm start) or when the user sets
- * ECHOLY_DISABLE_UPDATES=1.
+ * GHOSTCUE_DISABLE_UPDATES=1.
  */
 
 const SIX_HOURS = 6 * 60 * 60 * 1000;
 
 function initAutoUpdate({ app, dialog, logger }) {
-  if (!app.isPackaged || process.env.ECHOLY_DISABLE_UPDATES === '1') {
+  if (!app.isPackaged || process.env.GHOSTCUE_DISABLE_UPDATES === '1') {
     return null;
   }
 
@@ -41,7 +41,7 @@ function initAutoUpdate({ app, dialog, logger }) {
         defaultId: 0,
         cancelId: 1,
         title: 'Update ready',
-        message: `Echoly ${info && info.version ? info.version : ''} is ready to install.`,
+        message: `GhostCue ${info && info.version ? info.version : ''} is ready to install.`,
         detail: 'Restart to finish updating. If you choose Later, it installs when you quit.',
       })
       .then((result) => {

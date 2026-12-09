@@ -5,7 +5,7 @@ const os = require('os');
 
 class Logger {
   constructor() {
-    this.logDir = path.join(os.homedir(), '.Echoly', 'logs');
+    this.logDir = path.join(os.homedir(), '.GhostCue', 'logs');
     this.setupLogger();
   }
 

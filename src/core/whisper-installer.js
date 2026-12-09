@@ -362,10 +362,10 @@ class WhisperInstaller {
       log(`✓ ffmpeg detected (${ffmpeg.path})`);
     } else {
       const ffmpegMsg = this.platform === 'win32'
-        ? 'ffmpeg not found — optional for Echoly (we always pass WAV audio to Whisper). Install later with `winget install ffmpeg` only if you need other formats.'
+        ? 'ffmpeg not found — optional for GhostCue (we always pass WAV audio to Whisper). Install later with `winget install ffmpeg` only if you need other formats.'
         : this.platform === 'darwin'
-          ? 'ffmpeg not found — optional for Echoly (we always pass WAV audio to Whisper). Install later with `brew install ffmpeg` only if you need other formats.'
-          : 'ffmpeg not found — optional for Echoly (we always pass WAV audio to Whisper). Install later with `sudo apt install ffmpeg` only if you need other formats.';
+          ? 'ffmpeg not found — optional for GhostCue (we always pass WAV audio to Whisper). Install later with `brew install ffmpeg` only if you need other formats.'
+          : 'ffmpeg not found — optional for GhostCue (we always pass WAV audio to Whisper). Install later with `sudo apt install ffmpeg` only if you need other formats.';
       log(`! ${ffmpegMsg}`);
     }
 

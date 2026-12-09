@@ -1,9 +1,9 @@
-# Echoly release and selling checklist
+# GhostCue release and selling checklist
 
 Status key: DONE = in the code now. YOU = needs your account, money or a decision. LATER = worth doing after the first release.
 
 ## Product and code
-- DONE Rename to Echoly, credits and NOTICE (Apache 2.0 attribution to the original author)
+- DONE Rename to GhostCue, credits and NOTICE (Apache 2.0 attribution to the original author)
 - DONE Content-Security-Policy on every window, npm audit fixes, working code highlighting
 - DONE System scan, hardware-based model recommendation, guided setup and API key help
 - DONE Question-only voice answers with a configurable pause
@@ -16,7 +16,7 @@ Status key: DONE = in the code now. YOU = needs your account, money or a decisio
 
 ## Before you take money
 - YOU Decide the model: paid license for the app with the user's own key, or a hosted plan where you run the AI key and bill a subscription (needs a backend, accounts, usage limits)
-- YOU Pick the final name, check trademarks and a domain for Echoly
+- YOU Pick the final name, check trademarks and a domain for GhostCue
 - YOU Get a Windows code-signing certificate (removes the SmartScreen "unknown publisher" warning), then add it to the release workflow
 - YOU Payment provider with tax handling (Lemon Squeezy or Paddle are the simplest)
 - YOU Have a lawyer review docs/PRIVACY.md and docs/TERMS.md, and the "interview" positioning (cheating rules, payment processor and store policies)

@@ -1,1 +1,1 @@
-ef78cdbfccf9b7be9b781e66eae7da717a065853c327359caa5d6b572075b0be *Echoly-Setup-1.0.0.exe
+e69258dbf7a63dd6e0eae2872909e2437673a1e0339d8bce89541a16278c26ff *GhostCue-Setup-1.0.0.exe

@@ -28,7 +28,7 @@
     .then(function (r) { return r.ok ? r.json() : null; })
     .then(function (rel) {
       if (!rel || !rel.assets) return;
-      var exe = rel.assets.filter(function (a) { return /^Echoly-Setup-.*\.exe$/.test(a.name); })[0];
+      var exe = rel.assets.filter(function (a) { return /^GhostCue-Setup-.*\.exe$/.test(a.name); })[0];
       if (!exe) return;
       document.querySelectorAll('[data-download]').forEach(function (a) { a.href = exe.browser_download_url; });
       var meta = document.getElementById('dl-meta');

@@ -284,7 +284,7 @@ function installPython({ onProgress } = {}) {
       return;
     }
 
-    const target = path.join(os.tmpdir(), 'echoly-python-setup.exe');
+    const target = path.join(os.tmpdir(), 'ghostcue-python-setup.exe');
     log(`→ Downloading Python ${PYTHON_VERSION} from python.org…`);
 
     const fail = (message) => { log(`! ${message}`); resolve({ ok: false, message }); };
