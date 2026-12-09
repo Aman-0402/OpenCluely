@@ -28,6 +28,47 @@
       }
       @keyframes oc-pulse { 50% { opacity: 0.4; } }
 
+
+      /* ---- Header menu ---- */
+      .menu-wrap { position: relative; }
+      .menu {
+        position: absolute;
+        top: 32px;
+        right: 0;
+        min-width: 210px;
+        padding: var(--oc-s1);
+        border: 1px solid var(--oc-border-strong);
+        border-radius: var(--oc-r-md);
+        background: rgba(14, 16, 20, 0.96);
+        backdrop-filter: blur(24px);
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+        z-index: var(--oc-z-popover);
+        transform-origin: top right;
+        animation: oc-in var(--oc-fast) var(--oc-ease);
+      }
+      .menu[hidden] { display: none; }
+      .menu-item {
+        display: flex;
+        align-items: center;
+        gap: var(--oc-s2);
+        width: 100%;
+        height: 30px;
+        padding: 0 var(--oc-s2);
+        border: 0;
+        border-radius: var(--oc-r-sm);
+        background: transparent;
+        color: var(--oc-text);
+        font: var(--oc-fs-sm)/1 var(--oc-font);
+        text-align: left;
+        transition: background var(--oc-fast) var(--oc-ease);
+      }
+      .menu-item i { width: 14px; text-align: center; color: var(--oc-text-dim); }
+      .menu-item .oc-kbd { margin-left: auto; }
+      .menu-item:hover, .menu-item:focus-visible { background: var(--oc-surface-2); outline: none; }
+      .menu-item--danger, .menu-item--danger i { color: var(--oc-danger); }
+      .menu-item--danger:hover { background: var(--oc-danger-soft); }
+      .menu-sep { height: 1px; margin: var(--oc-s1) 0; background: var(--oc-border); }
+
       /* ---- Message list ---- */
       .chat-messages {
         flex: 1;
@@ -382,8 +423,19 @@
           <div class="recording-indicator" id="recordingIndicator" title="Listening"></div>
         </div>
         <div class="oc-header-actions header-actions">
-          <button class="oc-btn oc-btn--ghost oc-btn--icon" id="clearHistoryBtn" title="Clear chat history" aria-label="Clear chat history">
-            <i class="fas fa-trash-can"></i>
+          <div class="menu-wrap">
+            <button class="oc-btn oc-btn--ghost oc-btn--icon" id="menuBtn" title="More options" aria-label="More options" aria-haspopup="true" aria-expanded="false">
+              <i class="fas fa-ellipsis"></i>
+            </button>
+            <div class="menu" id="chatMenu" role="menu" hidden>
+              <button class="menu-item" role="menuitem" id="menuClear"><i class="fas fa-trash-can"></i> Clear chat history</button>
+              <button class="menu-item" role="menuitem" id="menuHide"><i class="fas fa-eye-slash"></i> Hide chat <span class="oc-kbd">Esc</span></button>
+              <div class="menu-sep"></div>
+              <button class="menu-item menu-item--danger" role="menuitem" id="menuQuit"><i class="fas fa-power-off"></i> Quit OpenCluely</button>
+            </div>
+          </div>
+          <button class="oc-btn oc-btn--ghost oc-btn--icon" id="hideChatBtn" title="Hide chat (Esc). Reopen with Ctrl/Cmd+Shift+C" aria-label="Hide chat">
+            <i class="fas fa-xmark"></i>
           </button>
         </div>
       </div>
@@ -434,7 +486,7 @@
       const listeningIndicator = document.getElementById('listeningIndicator');
       const listeningDuration = document.getElementById('listeningDuration');
       const interimOverlay = document.getElementById('interimOverlay');
-      const clearHistoryBtn = document.getElementById('clearHistoryBtn');
+      const clearHistoryBtn = document.getElementById('menuClear');
 
       let isRecording = false;
       let isInteractive = true;
@@ -1029,6 +1081,45 @@
           // If Shift+Enter, allow default to insert newline
         });
       }
+
+      // ---- Hide / menu / quit ----
+      (function () {
+        const menuBtn = document.getElementById('menuBtn');
+        const menu = document.getElementById('chatMenu');
+        const hideBtn = document.getElementById('hideChatBtn');
+        const menuHide = document.getElementById('menuHide');
+        const menuQuit = document.getElementById('menuQuit');
+        const setMenu = (open) => {
+          if (!menu || !menuBtn) return;
+          menu.hidden = !open;
+          menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+          if (open) { const first = menu.querySelector('.menu-item'); first && first.focus(); }
+        };
+        const hideChat = () => {
+          setMenu(false);
+          try {
+            if (window.electronAPI && window.electronAPI.closeWindow) window.electronAPI.closeWindow();
+            else window.close();
+          } catch (_) { try { window.close(); } catch (__) {} }
+        };
+        menuBtn && menuBtn.addEventListener('click', (e) => { e.stopPropagation(); setMenu(menu.hidden); });
+        hideBtn && hideBtn.addEventListener('click', hideChat);
+        menuHide && menuHide.addEventListener('click', hideChat);
+        clearHistoryBtn && clearHistoryBtn.addEventListener('click', () => setMenu(false));
+        menuQuit && menuQuit.addEventListener('click', () => {
+          setMenu(false);
+          try { if (window.electronAPI && window.electronAPI.quit) window.electronAPI.quit(); } catch (_) {}
+        });
+        document.addEventListener('click', (e) => {
+          if (menu && !menu.hidden && !menu.contains(e.target) && e.target !== menuBtn) setMenu(false);
+        });
+        // Esc: close the menu first, otherwise hide the chat window
+        document.addEventListener('keydown', (e) => {
+          if (e.key !== 'Escape') return;
+          if (menu && !menu.hidden) { setMenu(false); menuBtn && menuBtn.focus(); }
+          else hideChat();
+        });
+      })();
 
       // Global keyboard shortcuts
       document.addEventListener('keydown', (e) => {
