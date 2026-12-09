@@ -66,6 +66,8 @@
       "!docs/**/*",
       "!downloads/**/*",
       "!tests/**/*",
+      "!.vscode/**/*",
+      "!aman.png",
       "!*.md",
       "!.git/**/*",
       "!.env*",
