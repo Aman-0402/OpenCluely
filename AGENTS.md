@@ -48,7 +48,7 @@ speech-recognition.js       # renderer-side mic capture glue
 onboarding.js               # renderer script for onboarding.html (first-run wizard, incl. Whisper install UI)
 prompt-loader.js            # loads prompt templates from prompts/
 lib/                        # renderer helpers: markdown.js, mathrender.js
-webapp/                     # static landing site (index.html, style.css, script.js, favicon.svg, assets/*.png screenshots) — not part of the Electron app, excluded from the installer
+webapp/                     # static landing site, 7 pages (index, features, how-it-works, privacy, get, faq, contact .html + style.css, script.js, favicon.svg, assets/) — not part of the Electron app, excluded from the installer
 docs/                       # PRIVACY.md, TERMS.md (drafts with placeholders, need a lawyer), RELEASE-CHECKLIST.md (DONE / YOU / LATER)
 downloads/                  # local copy of the installer (git-ignored) + SHA256SUMS.txt (tracked)
 tests/                      # node:test unit tests
@@ -131,13 +131,16 @@ aman.png                      # the product logo (1254x1254); source for build/i
 
 ## Releasing
 
+**Delivery is private. The site offers no download.** Visitors buy or try through WhatsApp or a call (`+91 98521 04967`); the installer goes to buyers by hand (WhatsApp, Drive, etc.). The public `v1.0.0` GitHub release was deleted on purpose, so do not recreate a public release for the installer. The git tag `v1.0.0` still exists.
+
 1. `npm test`, then build with the command above and sanity-launch `dist/win-unpacked/GhostCue.exe` (isolated `--user-data-dir`).
-2. `sha256sum` the exe; put the hash in `downloads/SHA256SUMS.txt`, `webapp/index.html` (hash + size line) and the release notes.
-3. Release assets must be the exe, its `.blockmap` and `latest.yml` (the updater reads `latest.yml`). Binaries are git-ignored; they ship only through GitHub Releases.
-   Current release `v1.0.0` was created by hand with `gh release create` (no CI run); a pushed `v*` tag also triggers `release.yml`, which would overwrite assets with a CI build.
-4. Bumping `version` in `package.json` is needed for the updater to offer an update; the landing page buttons resolve the newest release asset at load time via the GitHub API.
-5. Landing page: `https://aman-0402.github.io/GhostCue/`, deployed by `pages.yml` on pushes touching `webapp/**`.
-6. The installer is unsigned: SmartScreen shows "Unknown publisher" until a code-signing certificate is bought. Open items live in `docs/RELEASE-CHECKLIST.md`.
+2. `sha256sum` the exe and put the hash in `downloads/SHA256SUMS.txt`. Send buyers the hash with the file. The hash is not on the website.
+3. Keep the installer in `downloads/` (git-ignored). Never upload it to a public GitHub release or commit it.
+4. **Pushing a `v*` tag runs `release.yml`, which builds and publishes a public release with the exe.** Do not push version tags unless you want that.
+5. **Auto-update is broken for installed copies**: `electron-updater` reads `latest.yml` from public GitHub releases, and there are none now. Installed apps will find no update. Fixing this needs a private update feed (generic provider on your own host) or manual re-delivery. Until then, ship updates by sending the new installer.
+6. Landing page: `https://aman-0402.github.io/GhostCue/`, seven static pages built from `webapp/*.html` (hand-edited). Deployed by `pages.yml` on pushes touching `webapp/**`. Pages on a private repo needs a paid plan, so the repo stays public (Apache-2.0, so the source is public too).
+7. The installer is unsigned: SmartScreen shows "Unknown publisher" until a code-signing certificate is bought. Open items live in `docs/RELEASE-CHECKLIST.md`.
+8. Two `gh` repos exist here: `origin` is `Aman-0402/GhostCue`, `upstream` is `TechyCSR/OpenCluely`, and bare `gh` commands resolve to **upstream**. Always pass `-R Aman-0402/GhostCue` (e.g. `gh release ...`).
 
 ## Skill / Prompt System
 
