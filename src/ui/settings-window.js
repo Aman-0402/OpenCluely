@@ -22,6 +22,28 @@ document.addEventListener('DOMContentLoaded', () => {
     const activeSkillSelect = document.getElementById('activeSkill');
     const iconGrid = document.getElementById('iconGrid');
 
+    // Tab switching (works even if window.api is missing)
+    const tabButtons = Array.from(document.querySelectorAll('.tab'));
+    const selectTab = (name) => {
+        tabButtons.forEach(btn => {
+            const active = btn.dataset.tab === name;
+            btn.setAttribute('aria-selected', active ? 'true' : 'false');
+            btn.tabIndex = active ? 0 : -1;
+            const panel = document.getElementById('panel-' + btn.dataset.tab);
+            if (panel) panel.classList.toggle('is-active', active);
+        });
+    };
+    tabButtons.forEach((btn, i) => {
+        btn.addEventListener('click', () => selectTab(btn.dataset.tab));
+        btn.addEventListener('keydown', (e) => {
+            if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+            const next = tabButtons[(i + (e.key === 'ArrowRight' ? 1 : -1) + tabButtons.length) % tabButtons.length];
+            next.focus();
+            selectTab(next.dataset.tab);
+        });
+    });
+    selectTab('general');
+
     // Check if window.api exists
     if (!window.api) {
         console.error('window.api not available');

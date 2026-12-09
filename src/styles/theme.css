@@ -1,0 +1,210 @@
+/*
+ * OpenCluely design tokens + shared primitives.
+ * Load AFTER common.css in every window. Components use the `oc-` prefix so
+ * they never collide with legacy classes.
+ */
+
+:root {
+    /* Surfaces (dark, tinted slightly toward the accent hue) */
+    --oc-surface-0: rgba(14, 16, 20, 0.82);   /* window background */
+    --oc-surface-1: rgba(255, 255, 255, 0.045); /* grouped rows / cards */
+    --oc-surface-2: rgba(255, 255, 255, 0.08);  /* hover / raised */
+    --oc-surface-3: rgba(255, 255, 255, 0.13);  /* pressed / selected */
+    --oc-border: rgba(255, 255, 255, 0.09);
+    --oc-border-strong: rgba(255, 255, 255, 0.18);
+
+    /* Text */
+    --oc-text: #eceef2;
+    --oc-text-dim: #a9afbb;     /* >= 4.5:1 on surface-0 */
+    --oc-text-faint: #8a91a0;   /* labels, hints (>= 4.5:1) */
+
+    /* One accent + status colors */
+    --oc-accent: #7aa7ff;
+    --oc-accent-soft: rgba(122, 167, 255, 0.16);
+    --oc-ok: #4ade80;
+    --oc-warn: #fbbf24;
+    --oc-danger: #f87171;
+    --oc-danger-soft: rgba(248, 113, 113, 0.16);
+
+    /* Shape + spacing (4px base) */
+    --oc-r-sm: 6px;
+    --oc-r-md: 8px;
+    --oc-r-lg: 12px;
+    --oc-s1: 4px;
+    --oc-s2: 8px;
+    --oc-s3: 12px;
+    --oc-s4: 16px;
+    --oc-s5: 24px;
+
+    /* Type */
+    --oc-font: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --oc-mono: 'Cascadia Code', 'JetBrains Mono', Consolas, Menlo, monospace;
+    --oc-fs-xs: 11px;
+    --oc-fs-sm: 12px;
+    --oc-fs-md: 13px;
+    --oc-fs-lg: 15px;
+
+    /* Motion */
+    --oc-ease: cubic-bezier(0.23, 1, 0.32, 1);
+    --oc-fast: 120ms;
+    --oc-med: 200ms;
+
+    /* z-index scale */
+    --oc-z-popover: 20;
+    --oc-z-toast: 40;
+}
+
+/* Window shell: one consistent frame for every window */
+.oc-shell {
+    width: 100%;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: var(--oc-surface-0);
+    backdrop-filter: blur(24px);
+    border: 1px solid var(--oc-border);
+    border-radius: var(--oc-r-lg);
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+    color: var(--oc-text);
+    font-family: var(--oc-font);
+    font-size: var(--oc-fs-md);
+    overflow: hidden;
+}
+
+.oc-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--oc-s3);
+    padding: 0 var(--oc-s3) 0 var(--oc-s4);
+    height: 44px;
+    flex-shrink: 0;
+    border-bottom: 1px solid var(--oc-border);
+    -webkit-app-region: drag;
+}
+
+.oc-title {
+    display: flex;
+    align-items: center;
+    gap: var(--oc-s2);
+    font-size: var(--oc-fs-md);
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    color: var(--oc-text);
+}
+
+.oc-title i { color: var(--oc-text-faint); }
+
+.oc-header-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--oc-s1);
+    -webkit-app-region: no-drag;
+}
+
+/* Buttons */
+.oc-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 28px;
+    padding: 0 var(--oc-s3);
+    border: 1px solid transparent;
+    border-radius: var(--oc-r-sm);
+    background: var(--oc-surface-2);
+    color: var(--oc-text);
+    font: 500 var(--oc-fs-sm)/1 var(--oc-font);
+    transition: background var(--oc-fast) var(--oc-ease), transform var(--oc-fast) var(--oc-ease);
+    -webkit-app-region: no-drag;
+}
+.oc-btn:hover { background: var(--oc-surface-3); }
+.oc-btn:active { transform: scale(0.97); }
+.oc-btn:focus-visible,
+.oc-input:focus-visible,
+.oc-select:focus-visible,
+.oc-switch input:focus-visible + span {
+    outline: 2px solid var(--oc-accent);
+    outline-offset: 2px;
+}
+.oc-btn--ghost { background: transparent; color: var(--oc-text-dim); }
+.oc-btn--ghost:hover { background: var(--oc-surface-2); color: var(--oc-text); }
+.oc-btn--danger { background: var(--oc-danger-soft); color: var(--oc-danger); }
+.oc-btn--danger:hover { background: rgba(248, 113, 113, 0.26); }
+.oc-btn--icon { width: 28px; padding: 0; }
+.oc-btn:disabled { opacity: 0.45; pointer-events: none; }
+
+/* Fields */
+.oc-input,
+.oc-select {
+    height: 30px;
+    padding: 0 var(--oc-s3);
+    border: 1px solid var(--oc-border);
+    border-radius: var(--oc-r-sm);
+    background: rgba(0, 0, 0, 0.28);
+    color: var(--oc-text);
+    font: var(--oc-fs-md)/1 var(--oc-font);
+    transition: border-color var(--oc-fast) var(--oc-ease);
+    min-width: 0;
+}
+.oc-input::placeholder { color: var(--oc-text-faint); }
+.oc-input:hover,
+.oc-select:hover { border-color: var(--oc-border-strong); }
+.oc-input:focus,
+.oc-select:focus { outline: none; border-color: var(--oc-accent); }
+.oc-input:disabled,
+.oc-select:disabled { opacity: 0.5; }
+
+.oc-select {
+    appearance: none;
+    padding-right: 28px;
+    background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a9afbb' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+    background-repeat: no-repeat;
+    background-position: right 8px center;
+    background-size: 14px;
+}
+.oc-select option { background: #1a1d23; color: var(--oc-text); }
+
+/* Small caps-free section label */
+.oc-label {
+    font-size: var(--oc-fs-xs);
+    font-weight: 600;
+    color: var(--oc-text-faint);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+/* Keyboard key */
+.oc-kbd {
+    display: inline-flex;
+    align-items: center;
+    height: 20px;
+    padding: 0 6px;
+    border: 1px solid var(--oc-border-strong);
+    border-bottom-width: 2px;
+    border-radius: 5px;
+    background: var(--oc-surface-1);
+    color: var(--oc-text);
+    font: 600 var(--oc-fs-xs)/1 var(--oc-font);
+    white-space: nowrap;
+}
+
+/* Status dot */
+.oc-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--oc-text-faint);
+    flex-shrink: 0;
+}
+.oc-dot--ok { background: var(--oc-ok); }
+.oc-dot--off { background: var(--oc-danger); }
+
+/* Slim scrollbar, keeps stealth feel but stays grabbable */
+.oc-scroll { overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,0.2) transparent; }
+.oc-scroll::-webkit-scrollbar { width: 6px; }
+.oc-scroll::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 3px; }
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}

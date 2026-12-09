@@ -5,6 +5,7 @@
     <title>OpenCluely</title>
     <link href="./dist/output.css" rel="stylesheet" />
     <link href="./src/styles/common.css" rel="stylesheet" />
+    <link href="./src/styles/theme.css" rel="stylesheet" />
     <style>
       body {
         margin: 0;
@@ -15,125 +16,106 @@
         -webkit-app-region: no-drag;
       }
 
-  .command-tab {
-        height: 28px;
-        background: linear-gradient(
-          135deg,
-          rgba(0, 0, 0, 0.4) 0%,
-          rgba(20, 20, 20, 0.5) 100%
-        );
-        backdrop-filter: blur(20px);
-        border-radius: 8px;
+      /* ---- Command bar ---- */
+      .command-tab {
+        height: 32px;
         display: flex;
         align-items: center;
-        justify-content: center;
-        gap: 16px;
-        padding: 0 12px;
-        color: rgba(255, 255, 255, 0.9);
-        font-size: 11px;
-        font-weight: 600;
+        gap: 2px;
+        padding: 0 var(--oc-s2);
+        background: var(--oc-surface-0);
+        backdrop-filter: blur(24px);
+        border: 1px solid var(--oc-border);
+        border-radius: var(--oc-r-md);
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+        color: var(--oc-text);
+        font-family: var(--oc-font);
+        font-size: var(--oc-fs-sm);
+        font-weight: 500;
         -webkit-app-region: drag;
         flex-wrap: nowrap;
-        overflow: visible;
-        border: 1px solid rgba(255, 255, 255, 0.15);
-  width: 100%;
-  /* Allow horizontal collapse to approximately one icon's width */
-  min-width: 60px;
+        width: 100%;
+        min-width: 60px;
       }
 
       .command-item {
         display: flex;
         align-items: center;
-        gap: 8px;
-        padding: 6px 10px;
-        border-radius: 6px;
-        color: rgba(255, 255, 255, 0.9);
-        font-size: 12px;
-        cursor: pointer;
-        transition: all 0.2s ease;
+        gap: 6px;
+        height: 24px;
+        padding: 0 var(--oc-s2);
+        border-radius: var(--oc-r-sm);
+        color: var(--oc-text-dim);
+        font-size: var(--oc-fs-sm);
+        transition: background var(--oc-fast) var(--oc-ease), color var(--oc-fast) var(--oc-ease), transform var(--oc-fast) var(--oc-ease);
         -webkit-app-region: no-drag;
-  /* Allow items to shrink so the bar can collapse to one icon width */
-  flex-shrink: 1;
+        flex-shrink: 1;
+        white-space: nowrap;
       }
+      .command-item:hover { background: var(--oc-surface-2); color: var(--oc-text); }
+      .command-item:active { transform: scale(0.97); }
+      .command-item i { font-size: 13px; }
+      .command-item span { color: inherit; font-size: var(--oc-fs-sm); }
 
-      .command-item:hover {
-        background: rgba(255, 255, 255, 0.1);
-      }
+      /* Capture is the primary action: filled accent chip */
+      #captureButton { background: var(--oc-accent-soft); color: var(--oc-accent); }
+      #captureButton:hover { background: rgba(122, 167, 255, 0.26); color: var(--oc-accent); }
 
-      .command-item i {
-        font-size: 14px;
-        transition: all 0.3s ease;
-      }
+      .command-item.recording { color: var(--oc-danger); background: var(--oc-danger-soft); }
+      .command-item.recording i { animation: oc-pulse 1.6s var(--oc-ease) infinite; }
+      @keyframes oc-pulse { 50% { opacity: 0.45; } }
 
-      .command-item span {
-        color: rgba(255, 255, 255, 0.6);
-        font-size: 11px;
-      }
+      #skillIndicator span { color: var(--oc-text); font-weight: 600; }
+      #skillIndicator.non-interactive { opacity: 0.7; }
 
-      .command-item.recording i {
-        color: #ff4757;
-        text-shadow: 0 0 10px rgba(255, 71, 87, 0.5);
-        animation: pulse 2s infinite;
-      }
-
-      .command-item.active {
-        color: #4caf50;
-        text-shadow: 0 1px 2px rgba(76, 175, 80, 0.3);
-      }
-
-      .command-item.active:hover {
-        background: rgba(76, 175, 80, 0.15);
-        color: #4caf50;
-      }
-
-      /* Small round info button */
       #infoButton {
-        width: 26px;
-        height: 26px;
-        border-radius: 9999px;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
+        width: 24px;
         padding: 0;
-      }
-      #infoButton i { font-size: 14px; }
-      #infoButton:hover {
-        background: rgba(96, 165, 250, 0.18);
-        color: #93c5fd;
-        box-shadow: 0 0 0 1px rgba(96, 165, 250, 0.25) inset;
+        justify-content: center;
       }
 
       .command-separator {
         width: 1px;
-        height: 16px;
-        background: linear-gradient(
-          to bottom,
-          transparent,
-          rgba(255, 255, 255, 0.25),
-          transparent
-        );
+        height: 14px;
+        margin: 0 var(--oc-s1);
+        background: var(--oc-border-strong);
         flex-shrink: 0;
       }
 
+      /* Language select: compact, no heavy chrome */
+      .command-item select {
+        height: 22px;
+        width: 78px;
+        min-width: 0;
+        padding: 0 18px 0 var(--oc-s1);
+        border: 0;
+        border-radius: var(--oc-r-sm);
+        background-color: transparent;
+        color: var(--oc-text);
+        font: 600 var(--oc-fs-sm)/1 var(--oc-font);
+        outline: none;
+        -webkit-app-region: no-drag;
+        -webkit-appearance: none;
+        appearance: none;
+        background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a9afbb' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+        background-repeat: no-repeat;
+        background-position: right 2px center;
+        background-size: 12px;
+      }
+      .command-item select:focus-visible { outline: 2px solid var(--oc-accent); outline-offset: 1px; }
+      .command-item select option { background: #1a1d23; color: var(--oc-text); }
+
+      /* Status: click-through on/off */
       .status-dot {
         width: 8px;
         height: 8px;
+        margin: 0 var(--oc-s1) 0 var(--oc-s2);
         border-radius: 50%;
-        transition: all 0.3s ease;
-        position: relative;
-  flex-shrink: 0;
+        flex-shrink: 0;
+        transition: background var(--oc-med) var(--oc-ease);
       }
-
-      .status-dot.interactive {
-        background-color: #10b981; /* Green for active/interactive */
-        box-shadow: 0 0 10px rgba(16, 185, 129, 0.6);
-        animation: pulse-green 2s infinite;
-      }
-
-      .status-dot.non-interactive {
-        background: #f44336;
-        box-shadow: 0 0 10px rgba(244, 67, 54, 0.692);
-      }
+      .status-dot.interactive { background: var(--oc-ok); box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.18); }
+      .status-dot.non-interactive { background: var(--oc-danger); box-shadow: 0 0 0 3px rgba(248, 113, 113, 0.18); }
 
       .hidden-indicator {
         position: absolute;
@@ -141,235 +123,89 @@
         left: 50%;
         transform: translate(-50%, -50%);
         background: rgba(0, 0, 0, 0.8);
-        color: rgba(255, 255, 255, 0.9);
-        padding: 8px 16px;
-        border-radius: 6px;
-        font-size: 12px;
-        font-weight: 500;
+        color: var(--oc-text);
+        padding: var(--oc-s2) var(--oc-s4);
+        border-radius: var(--oc-r-sm);
+        font-size: var(--oc-fs-sm);
         opacity: 0;
-        transition: opacity 0.3s ease;
-        z-index: 1000;
+        transition: opacity var(--oc-med) var(--oc-ease);
+        z-index: var(--oc-z-toast);
       }
+      .hidden-indicator.show { opacity: 1; }
 
-      .hidden-indicator.show {
-        opacity: 1;
-      }
-
-      #skillIndicator {
-        color: #ffffff;
-        transition: all 0.3s ease;
-      }
-
-      #skillIndicator:hover {
-        color: #ffffff;
-      }
-
-      #skillIndicator.non-interactive {
-        color: #ffffff;
-        opacity: 0.7;
-      }
-
-      #skillIndicator.non-interactive:hover {
-        background: rgba(76, 175, 80, 0.05);
-        border-color: rgba(76, 175, 80, 0.15);
-        color: #ffffff;
-      }
-
-      #settingsIndicator {
-        color: #ffffff;
-        transition: all 0.3s ease;
-      }
-
-      #settingsIndicator:hover {
-        color: #ffa726;
-        background: rgba(255, 167, 38, 0.15);
-        text-shadow: 0 1px 2px rgba(255, 167, 38, 0.3);
-      }
-
-      #settingsIndicator.active {
-        color: #ffa726;
-        text-shadow: 0 1px 2px rgba(255, 167, 38, 0.3);
-      }
-
-      .command-item select {
-        background: linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.05) 100%);
-        border: 1px solid rgba(255, 255, 255, 0.2);
-        border-radius: 4px;
-        color: rgba(255, 255, 255, 0.95);
-        font-size: 11px;
-        font-weight: 600;
-        outline: none;
-        padding: 4px 8px;
-        min-width: 65px;
-        cursor: pointer;
-        transition: all 0.2s ease;
-        -webkit-app-region: no-drag;
-        -webkit-appearance: none;
-        -moz-appearance: none;
-        appearance: none;
-        background-image: url("data:image/svg+xml;charset=US-ASCII,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 5'><path fill='%23ffffff' d='M2 0L0 2h4zm0 5L0 3h4z'/></svg>");
-        background-repeat: no-repeat;
-        background-position: right 6px center;
-        background-size: 8px 8px;
-        padding-right: 20px;
-      }
-
-      .command-item select:hover {
-        background: linear-gradient(135deg, rgba(255, 255, 255, 0.15) 0%, rgba(255, 255, 255, 0.08) 100%);
-        border-color: rgba(255, 255, 255, 0.3);
-        color: rgba(255, 255, 255, 1);
-      }
-
-      .command-item select:focus {
-        background: linear-gradient(135deg, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0.1) 100%);
-        border-color: rgba(76, 175, 80, 0.6);
-        box-shadow: 0 0 0 2px rgba(76, 175, 80, 0.2);
-      }
-
-      .command-item select option {
-        background: rgba(30, 30, 30, 0.95);
-        color: rgba(255, 255, 255, 0.9);
-        padding: 4px 8px;
-        font-weight: 500;
-      }
-
-      .command-item select option:checked {
-        background: rgba(76, 175, 80, 0.8);
-        color: white;
-      }
-
-      @keyframes pulse {
-        0% {
-          opacity: 1;
-          transform: scale(1);
-        }
-        50% {
-          opacity: 0.7;
-          transform: scale(1.1);
-        }
-        100% {
-          opacity: 1;
-          transform: scale(1);
-        }
-      }
-
-      /* Info popover styles */
+      /* ---- Shortcuts popover ---- */
       .shortcuts-popover {
         position: absolute;
-        top: 36px; /* below command bar */
-        right: 8px;
-        background: linear-gradient(
-          135deg,
-          rgba(20, 20, 20, 0.7) 0%,
-          rgba(10, 10, 10, 0.6) 100%
-        );
-        backdrop-filter: blur(18px);
-        border: 1px solid rgba(255, 255, 255, 0.12);
-        border-radius: 10px;
-        color: rgba(255, 255, 255, 0.95);
-        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
-        padding: 12px;
-        min-width: 340px;
-        z-index: 1000;
+        top: 36px; /* below command bar (JS relies on this offset) */
+        right: 0;
+        width: 340px;
+        padding: var(--oc-s3);
+        background: rgba(14, 16, 20, 0.94);
+        backdrop-filter: blur(24px);
+        border: 1px solid var(--oc-border-strong);
+        border-radius: var(--oc-r-md);
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+        color: var(--oc-text);
+        font-family: var(--oc-font);
+        z-index: var(--oc-z-popover);
         -webkit-app-region: no-drag;
-        /* Hidden by default: do not intercept clicks */
         pointer-events: none;
         opacity: 0;
         visibility: hidden;
-        transition: opacity 120ms ease, visibility 120ms ease;
+        transform: scale(0.97);
+        transform-origin: top right;
+        transition: opacity var(--oc-fast) var(--oc-ease), transform var(--oc-fast) var(--oc-ease), visibility var(--oc-fast);
       }
-
-      /* Open state: visible and interactive */
       .shortcuts-popover.is-open {
         pointer-events: auto;
         opacity: 1;
         visibility: visible;
+        transform: scale(1);
       }
 
-      .shortcuts-title {
-        font-size: 12px;
-        font-weight: 700;
-        letter-spacing: 0.2px;
-        margin: 2px 0 8px 0;
-        color: #e6e6e6;
+      .shortcuts-title { margin: 0 0 var(--oc-s2); }
+
+      .shortcut-row {
         display: flex;
         align-items: center;
-        gap: 8px;
+        justify-content: space-between;
+        gap: var(--oc-s3);
+        padding: 7px 0;
+        border-bottom: 1px solid var(--oc-border);
+        font-size: var(--oc-fs-sm);
       }
-
-      .shortcuts-table {
-        width: 100%;
-        border-collapse: collapse;
-        font-size: 12px;
-      }
-
-      .shortcuts-table th,
-      .shortcuts-table td {
-        padding: 8px 10px;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-        vertical-align: middle;
-      }
-
-      .shortcuts-table th {
-        text-align: left;
-        font-weight: 700;
-        color: rgba(255, 255, 255, 0.9);
-      }
-
-      .kbd {
-        display: inline-flex;
-        align-items: center;
-        gap: 4px;
-        background: rgba(255, 255, 255, 0.08);
-        border: 1px solid rgba(255, 255, 255, 0.16);
-        border-radius: 6px;
-        padding: 3px 8px;
-        font-weight: 600;
-        color: #fff;
-        box-shadow: inset 0 -1px 0 rgba(0,0,0,0.25);
-        white-space: nowrap;
-      }
+      .shortcut-row:last-of-type { border-bottom: 0; }
+      .shortcut-action { color: var(--oc-text-dim); }
+      .shortcut-keys { display: inline-flex; align-items: center; gap: 3px; flex-shrink: 0; }
+      .shortcut-keys .or { color: var(--oc-text-faint); font-size: var(--oc-fs-xs); margin: 0 2px; }
 
       .shortcuts-footer {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 8px;
-        font-size: 11px;
-        padding-top: 10px;
-        margin-top: 8px;
-        color: rgba(255, 255, 255, 0.7);
-      }
-
-      .shortcuts-footer a {
-        color: #60a5fa; /* tailwind blue-400 */
-        text-decoration: none;
-      }
-
-      .shortcuts-footer a:hover {
-        text-decoration: underline;
+        margin-top: var(--oc-s2);
+        padding-top: var(--oc-s2);
+        border-top: 1px solid var(--oc-border);
+        font-size: var(--oc-fs-xs);
+        color: var(--oc-text-faint);
       }
     </style>
   </head>
   <body>
     <div class="command-tab">
-      <div class="command-item">
+      <div class="command-item" id="captureButton" title="Capture screen and analyze (Ctrl/Cmd+Shift+S)">
         <i class="fas fa-camera"></i>
-        <span>⌘⇧S</span>
+        <span>Capture</span>
       </div>
       <div class="command-separator"></div>
-      <div class="command-item" id="micButton">
+      <div class="command-item" id="micButton" title="Toggle voice (Alt+R)">
         <i class="fas fa-microphone"></i>
       </div>
       <div class="command-separator"></div>
-      <div class="command-item" id="skillIndicator">
+      <div class="command-item" id="skillIndicator" title="Active skill">
         <i class="fas fa-brain"></i>
         <span>DSA</span>
       </div>
-      <div class="command-separator"></div>
-      <div class="command-item" id="languageSelector">
+      <div class="command-item" id="languageSelector" title="Coding language">
         <i class="fas fa-code"></i>
-        <select id="codingLanguage">
+        <select id="codingLanguage" aria-label="Coding language">
           <option value="cpp">C++</option>
           <option value="c">C</option>
           <option value="python">Python</option>
@@ -389,78 +225,37 @@
       <div class="command-item" id="infoButton" title="Shortcuts">
         <i class="fas fa-circle-info"></i>
       </div>
-      <div class="command-separator"></div>
-      <div class="status-dot non-interactive" id="statusDot"></div>
+      <div class="status-dot non-interactive" id="statusDot" title="Click-through: red = on (clicks pass through), green = off (you can click the app)"></div>
     </div>
 
-  <!-- Shortcuts Popover (hidden by default via CSS) -->
-  <div id="shortcutsPopover" class="shortcuts-popover">
-      <div class="shortcuts-title">
-        <i class="fas fa-bolt"></i> Global Shortcuts
+    <!-- Shortcuts popover (hidden by default via CSS) -->
+    <div id="shortcutsPopover" class="shortcuts-popover">
+      <div class="oc-label shortcuts-title">Shortcuts</div>
+      <div class="shortcut-row">
+        <span class="shortcut-action">Capture and analyze</span>
+        <span class="shortcut-keys"><span class="oc-kbd">Ctrl</span><span class="oc-kbd">Shift</span><span class="oc-kbd">S</span></span>
       </div>
-      <table class="shortcuts-table">
-        <thead>
-          <tr>
-            <th style="width: 45%">Shortcut</th>
-            <th>Action</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>
-              <span class="kbd">Ctrl/Cmd</span>
-              + <span class="kbd">Shift</span>
-              + <span class="kbd">S</span>
-            </td>
-            <td>Capture screenshot and analyze</td>
-          </tr>
-          <tr>
-            <td>
-              <span class="kbd">Ctrl/Cmd</span>
-              + <span class="kbd">Shift</span>
-              + <span class="kbd">V</span>
-            </td>
-            <td>Toggle visibility</td>
-          </tr>
-          <tr>
-            <td>
-              <span class="kbd">Ctrl/Cmd</span>
-              + <span class="kbd">Shift</span>
-              + <span class="kbd">I</span>
-              <span style="opacity:.7; margin:0 4px;">or</span>
-              <span class="kbd">Alt</span>
-              + <span class="kbd">A</span>
-            </td>
-            <td>Toggle interaction (click-through)</td>
-          </tr>
-          <tr>
-            <td>
-              <span class="kbd">Ctrl/Cmd</span>
-              + <span class="kbd">Shift</span>
-              + <span class="kbd">C</span>
-            </td>
-            <td>Open chat</td>
-          </tr>
-          <tr>
-            <td>
-              <span class="kbd">Alt</span>
-              + <span class="kbd">R</span>
-            </td>
-            <td>Toggle speech</td>
-          </tr>
-          <tr>
-            <td>
-              <span class="kbd">Ctrl/Cmd</span>
-              + <span class="kbd">,</span>
-            </td>
-            <td>Open settings</td>
-          </tr>
-        </tbody>
-      </table>
-      <div class="shortcuts-footer">
-        <span>Tip: Alt+A also toggles interaction from anywhere.</span>
-        <a href="https://techycsr.dev" target="_blank" rel="noreferrer noopener">Made by @TechyCSR</a>
+      <div class="shortcut-row">
+        <span class="shortcut-action">Toggle voice</span>
+        <span class="shortcut-keys"><span class="oc-kbd">Alt</span><span class="oc-kbd">R</span></span>
       </div>
+      <div class="shortcut-row">
+        <span class="shortcut-action">Show or hide</span>
+        <span class="shortcut-keys"><span class="oc-kbd">Ctrl</span><span class="oc-kbd">Shift</span><span class="oc-kbd">V</span></span>
+      </div>
+      <div class="shortcut-row">
+        <span class="shortcut-action">Click-through</span>
+        <span class="shortcut-keys"><span class="oc-kbd">Alt</span><span class="oc-kbd">A</span><span class="or">or</span><span class="oc-kbd">Ctrl</span><span class="oc-kbd">Shift</span><span class="oc-kbd">I</span></span>
+      </div>
+      <div class="shortcut-row">
+        <span class="shortcut-action">Open chat</span>
+        <span class="shortcut-keys"><span class="oc-kbd">Ctrl</span><span class="oc-kbd">Shift</span><span class="oc-kbd">C</span></span>
+      </div>
+      <div class="shortcut-row">
+        <span class="shortcut-action">Open settings</span>
+        <span class="shortcut-keys"><span class="oc-kbd">Ctrl</span><span class="oc-kbd">,</span></span>
+      </div>
+      <div class="shortcuts-footer">On macOS use Cmd in place of Ctrl.</div>
     </div>
 
     <script src="./src/ui/main-window.js"></script>
