@@ -46,8 +46,8 @@
     "electron-builder": "^24.13.3"
   },
   "build": {
-    "appId": "com.opencluely.app",
-    "productName": "OpenCluely",
+    "appId": "com.echoly.app",
+    "productName": "Echoly",
     "directories": {
       "output": "dist"
     },
@@ -91,9 +91,9 @@
       "hardenedRuntime": false,
       "gatekeeperAssess": false,
       "extendInfo": {
-        "NSMicrophoneUsageDescription": "OpenCluely uses the microphone to transcribe your speech locally with Whisper.",
-        "NSCameraUsageDescription": "OpenCluely does not record video; this entitlement is only present for media-capture compatibility.",
-        "NSScreenCaptureUsageDescription": "OpenCluely captures the screen to read on-screen content for AI assistance."
+        "NSMicrophoneUsageDescription": "Echoly uses the microphone to transcribe your speech locally with Whisper.",
+        "NSCameraUsageDescription": "Echoly does not record video; this entitlement is only present for media-capture compatibility.",
+        "NSScreenCaptureUsageDescription": "Echoly captures the screen to read on-screen content for AI assistance."
       },
       "icon": "build/icon.png"
     },
@@ -164,13 +164,13 @@
       "perMachine": false,
       "include": "scripts/post-install-nsis.nsh",
       "deleteAppDataOnUninstall": false,
-      "artifactName": "OpenCluely-Setup-${version}.${ext}",
+      "artifactName": "Echoly-Setup-${version}.${ext}",
       "installerIcon": "build/icon.ico",
       "uninstallerIcon": "build/icon.ico",
       "installerHeaderIcon": "build/icon.ico"
     },
     "dmg": {
-      "title": "OpenCluely Interview Assistant",
+      "title": "Echoly Interview Assistant",
       "backgroundColor": "#000000",
       "window": {
         "width": 600,

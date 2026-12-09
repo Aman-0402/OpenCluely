@@ -1,4 +1,4 @@
-# OpenCluely — Agent Notes
+# Echoly — Agent Notes
 
 Invisible AI interview copilot. Electron desktop app. Overlay windows stay out of
 screen-share/recording capture; user asks by voice or screenshot, Gemini answers,
@@ -83,7 +83,7 @@ aman.png                      # the product logo (1254x1254); source for build/i
 
 ## Packaging / Installer
 
-- Windows installer: `npx electron-builder --win nsis --x64` → `dist/OpenCluely-Setup-1.0.0.exe` (NSIS, non-one-click, per-user, choose install dir, Desktop + Start Menu shortcuts). Full `npm run build:win` also builds `ia32` and `portable`. Mac/Linux builds must run on their own OS.
+- Windows installer: `npx electron-builder --win nsis --x64` → `dist/Echoly-Setup-1.0.0.exe` (NSIS, non-one-click, per-user, choose install dir, Desktop + Start Menu shortcuts). Full `npm run build:win` also builds `ia32` and `portable`. Mac/Linux builds must run on their own OS.
 - **Logo**: `aman.png` is the product logo. `build/icon.ico` (16–256px PNG frames) and `build/icon.png` (512) are generated from it and referenced by `win.icon`, `mac.icon`, `linux.icon`, and `nsis.installerIcon`/`uninstallerIcon`/`installerHeaderIcon`. Regenerate them if the logo changes (System.Drawing script, or any ICO tool). Without `win.icon` electron-builder logs `default Electron icon is used`.
 - **Stealth vs installer icon**: the installed exe/shortcuts use the aman logo, but at runtime stealth mode (`updateAppIcon` in `main.js`) swaps window/taskbar icon to `assests/icons/terminal.png` etc. Intentional.
 - **Dependency handling**: only real system dependency is Python 3.10+ (local Whisper). `scripts/post-install-nsis.nsh` (`customInstall`) checks `py -3` then `python`; if missing it shows a Yes/No prompt, then downloads Python 3.12.8 from python.org and runs it with `/passive InstallAllUsers=0 PrependPath=1` (per-user, no admin). Skipped in silent installs and on "No". ffmpeg is **not** needed on Windows — `whisper_worker.py` reads the app's PCM WAV directly.

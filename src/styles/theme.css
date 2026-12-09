@@ -1,5 +1,5 @@
 /*
- * OpenCluely design tokens + shared primitives.
+ * Echoly design tokens + shared primitives.
  * Load AFTER common.css in every window. Components use the `oc-` prefix so
  * they never collide with legacy classes.
  */
