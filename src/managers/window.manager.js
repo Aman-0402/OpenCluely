@@ -135,7 +135,7 @@ class WindowManager {
       logger.info('All windows initialized successfully');
     } catch (error) {
       this.isInitializing = false;
-      logger.error('Failed to initialize windows', { error: error.message });
+      logger.error('Failed to initialize windows', { error: error.message, stack: error.stack });
       throw error;
     }
   }
@@ -715,7 +715,7 @@ class WindowManager {
     };
 
     const position = positions[type] || { x: displayX + 100, y: displayY + topMargin };
-    window.setPosition(position.x, position.y);
+    window.setPosition(Math.round(position.x), Math.round(position.y));
     
     logger.debug('Positioned window at top', {
       type,
@@ -760,7 +760,7 @@ class WindowManager {
     const adjustedMainY = Math.max(displayY, Math.min(displayY + screenHeight - mainHeight, baseY));
     const adjustedLlmX = Math.max(displayX, Math.min(displayX + screenWidth - llmWidth, adjustedMainX));
 
-    mainWindow.setPosition(adjustedMainX, adjustedMainY);
+    mainWindow.setPosition(Math.round(adjustedMainX), Math.round(adjustedMainY));
 
     // Response window goes below the bar by default; if that would run off
     // the bottom of the screen, place it above instead.
@@ -769,7 +769,7 @@ class WindowManager {
     const llmY = fitsBelow
       ? adjustedMainY + mainHeight + this.windowGap
       : Math.max(displayY, adjustedMainY - this.windowGap - llmHeight);
-    llmWindow.setPosition(llmX, llmY);
+    llmWindow.setPosition(Math.round(llmX), Math.round(llmY));
 
     // Update stored position (use main window position as reference)
     this.boundWindowsPosition = { x: adjustedMainX, y: adjustedMainY };
@@ -816,8 +816,8 @@ class WindowManager {
     const newLlmY = newMainY + mainHeight + this.windowGap;
     
     // Move both windows
-    mainWindow.setPosition(newMainX, newMainY);
-    llmWindow.setPosition(newLlmX, newLlmY);
+    mainWindow.setPosition(Math.round(newMainX), Math.round(newMainY));
+    llmWindow.setPosition(Math.round(newLlmX), Math.round(newLlmY));
     
     // Update stored position (use main window as reference)
     this.boundWindowsPosition.x = newMainX;
@@ -1460,7 +1460,7 @@ class WindowManager {
     const x = displayX + Math.round((screenWidth - windowWidth) / 2);
     const y = displayY + topMargin;
     
-    window.setPosition(x, y);
+    window.setPosition(Math.round(x), Math.round(y));
     
     logger.debug('Positioned window at top-center', {
       position: `${x},${y}`,
