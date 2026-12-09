@@ -1,0 +1,15 @@
+Echoly
+Copyright 2026 Aman
+
+This product is a modified version of OpenCluely, originally created by
+TechyCSR (https://github.com/TechyCSR/OpenCluely) and licensed under the
+Apache License, Version 2.0 (see LICENSE).
+
+Changes in this version include a redesigned interface, system-audio
+listening, area capture, automatic language detection, a hardware scan with
+setup recommendations, and the rename to Echoly.
+
+Third-party software bundled with or installed by this product keeps its own
+license: Electron (MIT), Google Gen AI SDK (Apache-2.0), OpenAI Whisper (MIT),
+PyTorch (BSD-3-Clause), Prism (MIT), Font Awesome Free (icons CC BY 4.0, fonts
+SIL OFL 1.1, code MIT), Microsoft Cognitive Services Speech SDK (see its license).

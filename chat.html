@@ -2,6 +2,7 @@
 <html>
   <head>
     <meta charset="UTF-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; script-src 'self' file: 'unsafe-inline'; style-src 'self' file: 'unsafe-inline'; img-src 'self' file: data: blob:; font-src 'self' file: data:; media-src 'self' file: blob:; connect-src 'self' file:; object-src 'none'; base-uri 'none'; form-action 'none'">
     <title>Chat</title>
     <link href="./src/styles/common.css" rel="stylesheet" />
     <link href="./src/styles/theme.css" rel="stylesheet" />
@@ -475,7 +476,7 @@
     <script src="lib/markdown.js"></script>
     <script src="lib/mathrender.js"></script>
     <!-- PrismJS core and autoloader for language components -->
-    <script src="./node_modules/prismjs/prism.min.js"></script>
+    <script src="./node_modules/prismjs/prism.js"></script>
     <script src="./node_modules/prismjs/plugins/autoloader/prism-autoloader.min.js"></script>
     
     <script>
