@@ -38,6 +38,30 @@
   MessageBox MB_OK|MB_ICONEXCLAMATION "Python setup did not finish (exit code $0). Install Python 3.10+ from python.org later to use local Whisper."
 
   oc_py_done:
+
+  ; Microsoft Visual C++ runtime: PyTorch (used by Whisper) fails to load
+  ; without it. Check the registry, ask first, then install quietly.
+  IfSilent oc_vc_done
+  SetRegView 64
+  ReadRegDWORD $0 HKLM "SOFTWARE\Microsoft\VisualStudio\14.0\VC\Runtimes\x64" "Installed"
+  SetRegView lastused
+  IntCmp $0 1 oc_vc_done oc_vc_ask oc_vc_ask
+
+  oc_vc_ask:
+  MessageBox MB_YESNO|MB_ICONQUESTION "Echoly's speech recognition needs the Microsoft Visual C++ runtime, which was not found on this PC.$\r$\n$\r$\nDownload and install it now?$\r$\n$\r$\n- Official Microsoft package, about 25 MB$\r$\n- Windows will ask for administrator permission$\r$\n$\r$\nChoose No to skip. Speech recognition may not start without it." IDNO oc_vc_done
+
+  DetailPrint "Downloading the Visual C++ runtime..."
+  nsExec::ExecToLog 'powershell -NoProfile -ExecutionPolicy Bypass -Command "[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; $$ProgressPreference = $\'SilentlyContinue$\'; Invoke-WebRequest -UseBasicParsing -Uri https://aka.ms/vs/17/release/vc_redist.x64.exe -OutFile $\'$TEMP\echoly-vcredist.exe$\'"'
+  Pop $0
+  StrCmp $0 "0" +3
+  MessageBox MB_OK|MB_ICONEXCLAMATION "Could not download the Visual C++ runtime (exit code $0). Install it later from https://aka.ms/vs/17/release/vc_redist.x64.exe"
+  Goto oc_vc_done
+
+  DetailPrint "Installing the Visual C++ runtime..."
+  ExecWait '"$TEMP\echoly-vcredist.exe" /install /passive /norestart' $0
+  Delete "$TEMP\echoly-vcredist.exe"
+
+  oc_vc_done:
 !macroend
 
 !macro customUnInstall

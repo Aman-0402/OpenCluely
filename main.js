@@ -293,6 +293,12 @@ class ApplicationController {
         this.firstRunManager.markCompleted();
       }
 
+      try {
+        require("./src/core/updater").initAutoUpdate({ app, dialog: require("electron").dialog, logger });
+      } catch (e) {
+        logger.warn("Auto-update setup failed", { error: e.message });
+      }
+
       logger.info("Application initialized successfully", {
         windowCount: Object.keys(windowManager.getWindowStats().windows).length,
         currentDesktop: "detected",

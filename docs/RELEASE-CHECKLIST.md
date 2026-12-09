@@ -1,0 +1,29 @@
+# Echoly release and selling checklist
+
+Status key: DONE = in the code now. YOU = needs your account, money or a decision. LATER = worth doing after the first release.
+
+## Product and code
+- DONE Rename to Echoly, credits and NOTICE (Apache 2.0 attribution to the original author)
+- DONE Content-Security-Policy on every window, npm audit fixes, working code highlighting
+- DONE System scan, hardware-based model recommendation, guided setup and API key help
+- DONE Question-only voice answers with a configurable pause
+- DONE Automatic updates from GitHub releases (installed builds only)
+- DONE Unit tests (`npm test`)
+- DONE Visual C++ runtime prompt in the Windows installer
+- LATER Encrypt the saved API key with the OS keychain (Electron safeStorage)
+- LATER Opt-in crash reporting
+- LATER More tests: end-to-end audio test, installer test on a clean Windows VM
+
+## Before you take money
+- YOU Decide the model: paid license for the app with the user's own key, or a hosted plan where you run the AI key and bill a subscription (needs a backend, accounts, usage limits)
+- YOU Pick the final name, check trademarks and a domain for Echoly
+- YOU Get a Windows code-signing certificate (removes the SmartScreen "unknown publisher" warning), then add it to the release workflow
+- YOU Payment provider with tax handling (Lemon Squeezy or Paddle are the simplest)
+- YOU Have a lawyer review docs/PRIVACY.md and docs/TERMS.md, and the "interview" positioning (cheating rules, payment processor and store policies)
+- YOU Support email, a short FAQ, a refund policy
+- LATER License keys and a trial period (after the model is chosen)
+
+## Launch
+- YOU Landing page with your own name, domain, demo video and price (the `webapp/` folder still carries the original project's text and domain)
+- YOU Test the installer on clean machines: no Python, 8 GB RAM, AMD or Intel graphics only, offline
+- YOU Create a GitHub release: push a version tag so the release workflow builds and publishes it

@@ -7,6 +7,7 @@
     "start": "node scripts/start.js",
     "dev": "node scripts/start.js --no-sandbox --disable-gpu",
     "test-speech": "node scripts/test-speech.js",
+    "test": "node --test tests/*.test.js",
     "build": "electron-builder",
     "build:mac": "electron-builder --mac",
     "build:win": "electron-builder --win",
@@ -32,6 +33,7 @@
     "@fortawesome/fontawesome-free": "^7.2.0",
     "@google/genai": "^2.9.0",
     "dotenv": "^16.3.1",
+    "electron-updater": "^6.8.11",
     "markdown": "^0.5.0",
     "marked": "^15.0.12",
     "microsoft-cognitiveservices-speech-sdk": "^1.40.0",
@@ -47,6 +49,13 @@
   "build": {
     "appId": "com.echoly.app",
     "productName": "Echoly",
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "Aman-0402",
+        "repo": "OpenCluely"
+      }
+    ],
     "directories": {
       "output": "dist"
     },
