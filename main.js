@@ -114,7 +114,7 @@ class ApplicationController {
     this.starting = false;
     this.activeSkill = "programming";
   // Default to C++ so language is enforced from first run
-  this.codingLanguage = "cpp";
+  this.codingLanguage = "auto"; // language is detected by the model
     this.speechAvailable = false;
 
     // Utterance coalescing: VAD emits a transcript per natural pause, but a
@@ -1588,7 +1588,7 @@ class ApplicationController {
     // using. Empty strings are returned rather than skipped so the UI can
     // distinguish "unset" from "stale value from a previous load".
     return {
-      codingLanguage: this.codingLanguage || "cpp",
+      codingLanguage: "auto",
       activeSkill: this.activeSkill || "programming",
       appIcon: this.appIcon || "terminal",
       selectedIcon: this.appIcon || "terminal",
@@ -1615,12 +1615,7 @@ class ApplicationController {
   saveSettings(settings) {
     try {
       // ── In-memory updates + window broadcasts ──
-      if (settings.codingLanguage) {
-        this.codingLanguage = settings.codingLanguage;
-        windowManager.broadcastToAllWindows("coding-language-changed", {
-          language: settings.codingLanguage,
-        });
-      }
+      // codingLanguage is always "auto" now (detected per request); ignore saved values
       if (settings.activeSkill) {
         this.activeSkill = settings.activeSkill;
         windowManager.broadcastToAllWindows("skill-updated", {

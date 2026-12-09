@@ -298,7 +298,10 @@ class LLMService {
   }
 
   formatImageInstruction(activeSkill, programmingLanguage) {
-    const langNote = programmingLanguage ? ` If code is relevant, respond with code only in ${programmingLanguage.toUpperCase()}.` : '';
+    const isAuto = String(programmingLanguage || '').toLowerCase() === 'auto';
+    const langNote = isAuto
+      ? ' If code is relevant, detect the language from the screenshot (code on screen, file extension, or the editor language selector) and respond with code only in that language; if it is not clear, use Python.'
+      : (programmingLanguage ? ` If code is relevant, respond with code only in ${programmingLanguage.toUpperCase()}.` : '');
     return `This screenshot is from a live technical interview. Find the actual question or problem shown on screen — it may sit among an editor, browser, slides, or other UI — and answer it directly and concisely. Match the answer format to what's actually being asked: working code with explanation for a coding/DSA problem, plain reasoning for a conceptual/behavioral/system-design question — don't force code where none is relevant.${langNote}`;
   }
 
@@ -533,6 +536,8 @@ class LLMService {
     try {
       if (!text || !programmingLanguage) return text;
       const norm = String(programmingLanguage).toLowerCase();
+      // Auto-detect mode: keep whatever fence tags the model chose
+      if (norm === 'auto') return text;
       const fenceTagMap = { cpp: 'cpp', c: 'c', python: 'python', java: 'java', javascript: 'javascript', js: 'javascript' };
       const fenceTag = fenceTagMap[norm] || norm || 'text';
 
@@ -786,7 +791,11 @@ Assume you are in an interview and you need to perform best in ${activeSkill.toU
 Always respond to the point, do not repeat the question or unnecessary information which is not related to ${activeSkill}.`;
 
     // Add programming language context if provided
-    if (programmingLanguage) {
+    if (programmingLanguage && String(programmingLanguage).toLowerCase() === 'auto') {
+      prompt += `
+
+CODING CONTEXT: Detect the programming language yourself, in this order: (1) the language of any code visible on screen or in the message (syntax, file extension, editor language selector such as the one on LeetCode); (2) a language the user names in the question; (3) if neither is clear, use Python. Answer in that one language only. All code blocks must use triple backticks with the matching language tag.`;
+    } else if (programmingLanguage) {
       const lang = String(programmingLanguage).toLowerCase();
       const languageMap = { cpp: 'C++', c: 'C', python: 'Python', java: 'Java', javascript: 'JavaScript', js: 'JavaScript' };
       const fenceTagMap = { cpp: 'cpp', c: 'c', python: 'python', java: 'java', javascript: 'javascript', js: 'javascript' };

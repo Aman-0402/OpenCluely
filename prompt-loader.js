@@ -87,6 +87,27 @@ class PromptLoader {
       csharp: 'csharp', 'c#': 'csharp', kotlin: 'kotlin', swift: 'swift', ruby: 'ruby', php: 'php'
     };
     const norm = (programmingLanguage || '').toLowerCase();
+
+    // Auto mode: the model detects the language itself
+    if (norm === 'auto') {
+      const autoRule = `Detect the programming language yourself, in this order: (1) the language of any code visible on screen or in the message (syntax, file extension, editor language selector such as the one on LeetCode); (2) a language the user names in the question; (3) if neither is clear, use Python. Answer in that one language only. All code blocks must use triple backticks with the matching language tag.`;
+      const autoInjection = skillName === 'dsa'
+        ? `
+
+## IMPLEMENTATION LANGUAGE: AUTO-DETECT
+STRICT REQUIREMENTS:
+- ${autoRule}
+- Aim for the best possible time and space complexity; prefer optimal algorithms and data structures.
+- Provide: brief approach, then the final implementation, followed by time/space complexity.
+- If the user's input is a problem statement (and does not include code), produce a complete, runnable solution without asking for clarification.
+- Avoid unnecessary verbosity; focus on correctness, clarity, and efficiency.`
+        : `
+
+## PROGRAMMING LANGUAGE: AUTO-DETECT
+${autoRule}`;
+      return promptContent + autoInjection;
+    }
+
     const languageTitle = languageMap[norm] || (programmingLanguage.charAt(0).toUpperCase() + programmingLanguage.slice(1));
     const fenceTag = fenceTagMap[norm] || norm || 'text';
     const languageUpper = (languageMap[norm] || languageTitle).toUpperCase();
