@@ -369,6 +369,14 @@ class MainWindowUI {
         }
 
         // Info button / shortcuts popover
+        // Quit button exits the whole app
+        this.quitButton = document.getElementById('quitButton');
+        if (this.quitButton) {
+            this.quitButton.addEventListener('click', () => {
+                if (window.electronAPI && window.electronAPI.quit) window.electronAPI.quit();
+            });
+        }
+
         // Chat button toggles the chat window (open / close)
         this.chatButton = document.getElementById('chatButton');
         if (this.chatButton) {
