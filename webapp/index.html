@@ -4,21 +4,46 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>GhostCue: live AI answers for calls, interviews and lectures</title>
-  <meta name="description" content="GhostCue listens to a call, interview or lecture, spots the questions, and writes the answer on a small overlay. Speech recognition runs on your PC.">
+  <meta name="description" content="GhostCue listens to a call, interview or lecture, spots the questions, and writes the answer on an overlay that screen sharing cannot capture. Speech recognition runs on your PC.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src https://api.github.com; base-uri 'none'; form-action 'none'; object-src 'none'">
   <meta property="og:title" content="GhostCue: live AI answers for calls, interviews and lectures">
   <meta property="og:description" content="Hear the question. Get the answer. Speech recognition runs on your PC.">
   <meta property="og:type" content="website">
-  <meta name="theme-color" content="#f6f7f9">
+  <meta property="og:url" content="https://aman-0402.github.io/GhostCue/">
+  <meta name="twitter:card" content="summary">
+  <meta name="theme-color" content="#14161b">
+  <meta name="color-scheme" content="dark">
+  <link rel="canonical" href="https://aman-0402.github.io/GhostCue/">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "GhostCue",
+    "applicationCategory": "BusinessApplication",
+    "operatingSystem": "Windows 10, Windows 11",
+    "description": "GhostCue listens to a call, interview or lecture, spots the questions, and writes the answer on an overlay that screen sharing cannot capture. Speech recognition runs on your PC.",
+    "url": "https://aman-0402.github.io/GhostCue/",
+    "downloadUrl": "https://github.com/Aman-0402/GhostCue/releases/latest",
+    "softwareVersion": "1.0.0",
+    "license": "https://www.apache.org/licenses/LICENSE-2.0",
+    "author": { "@type": "Person", "name": "Aman", "url": "https://github.com/Aman-0402" },
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+  }
+  </script>
 </head>
 <body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="progress" aria-hidden="true"></div>
 
   <header class="nav" id="top">
     <div class="wrap nav-inner">
       <a class="brand" href="#top" aria-label="GhostCue home">
-        <svg class="brand-mark" viewBox="0 0 32 32" width="22" height="22" aria-hidden="true"><rect width="32" height="32" rx="8" fill="currentColor"/><path d="M10 9h12v3H13.5v3H21v3h-7.5v3H22v3H10z" fill="#fff"/></svg>
-        GhostCue
+        <svg class="brand-mark" viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><rect width="32" height="32" rx="8" fill="currentColor"/><path d="M21.36 11.5A7 7 0 1 0 23 16H16.5" fill="none" stroke="#14161b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>GhostCue</span>
       </a>
       <nav class="nav-links" aria-label="Main">
         <a href="#how">How it works</a>
@@ -30,168 +55,254 @@
     </div>
   </header>
 
-  <main>
+  <main id="main">
 
     <!-- Hero -->
     <section class="hero wrap">
       <div class="hero-copy">
-        <p class="kicker">For Windows</p>
-        <h1>Hear the question.<br>Get the answer.</h1>
-        <p class="lede">
-          GhostCue listens to your call, interview or lecture, picks out the questions, and writes the answer on a small overlay while you stay in the conversation.
-        </p>
+        <p class="kicker">For Windows 10 and 11</p>
+        <h1 aria-label="Hear the question. Get the answer.">
+          <span class="wm"><span class="w">Hear</span></span>
+          <span class="wm"><span class="w">the</span></span>
+          <span class="wm"><span class="w">question.</span></span><br>
+          <span class="wm"><span class="w">Get</span></span>
+          <span class="wm"><span class="w">the</span></span>
+          <span class="wm"><span class="w">answer.</span></span>
+        </h1>
+        <p class="lede">GhostCue listens to your call, picks out the questions, and writes the answers on an overlay that screen sharing cannot capture.</p>
         <div class="cta-row">
-          <a class="btn btn-primary" data-download href="https://github.com/Aman-0402/GhostCue/releases/download/v1.0.0/GhostCue-Setup-1.0.0.exe">Download for Windows</a>
-          <a class="btn btn-quiet" href="#how">See how it works</a>
+          <a class="btn btn-primary btn-lg" data-download href="https://github.com/Aman-0402/GhostCue/releases/download/v1.0.0/GhostCue-Setup-1.0.0.exe"><svg class="i" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M224,144v64a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V144a8,8,0,0,1,16,0v56H208V144a8,8,0,0,1,16,0Zm-101.66,5.66a8,8,0,0,0,11.32,0l40-40a8,8,0,0,0-11.32-11.32L136,124.69V32a8,8,0,0,0-16,0v92.69L93.66,98.34a8,8,0,0,0-11.32,11.32Z"/></svg>Download for Windows</a>
+          <a class="btn btn-quiet btn-lg" href="#how">See how it works</a>
         </div>
-        <p class="fineprint">Free to try. Bring your own Google Gemini key, which is free to create.</p>
       </div>
 
       <div class="hero-visual">
-        <img class="shot shot-bar" src="assets/bar.png" width="630" height="44" alt="The GhostCue command bar with Capture, Select, skill, Chat and settings buttons">
-        <img class="shot shot-chat" src="assets/chat.png" width="578" height="702" alt="GhostCue chat window showing a spoken question about processes and threads and a written answer with a Python snippet">
+        <div class="stage">
+          <img class="shot shot-settings" src="assets/settings.png" width="580" height="700" alt="GhostCue settings on the Voice tab with listening source and answer pause options">
+          <img class="shot shot-chat" src="assets/chat.png" width="578" height="702" alt="GhostCue chat window showing a spoken question about processes and threads and a written answer with a Python snippet">
+          <img class="shot shot-bar" src="assets/bar.png" width="630" height="44" alt="The GhostCue command bar with Capture, Select, skill, Chat and settings buttons">
+        </div>
       </div>
     </section>
 
-    <!-- How it works -->
-    <section class="section wrap" id="how">
-      <h2>Three steps, no typing</h2>
-      <ol class="steps">
-        <li>
-          <span class="step-n">1</span>
-          <div>
-            <h3>Listen</h3>
-            <p>Press <kbd>Alt</kbd> + <kbd>R</kbd>. GhostCue hears your system audio, your microphone, or both. With headphones on, it still hears the other side of a call.</p>
-          </div>
-        </li>
-        <li>
-          <span class="step-n">2</span>
-          <div>
-            <h3>Wait for the pause, spot the question</h3>
-            <p>GhostCue waits until the speaker stops, then decides whether it was a question. Small talk and explanations are ignored, so the overlay stays quiet until it matters.</p>
-          </div>
-        </li>
-        <li>
-          <span class="step-n">3</span>
-          <div>
-            <h3>Read the answer</h3>
-            <p>The answer streams in within seconds, with code in a separate snippet you can copy. Need to ask about something on screen? Select the area and GhostCue reads it.</p>
-          </div>
-        </li>
-      </ol>
+    <!-- Statement -->
+    <section class="statement wrap" aria-label="What GhostCue does">
+      <p class="statement-text">
+        <span class="sw">GhostCue</span> <span class="sw">stays</span> <span class="sw">quiet</span> <span class="sw">until</span> <span class="sw">someone</span> <span class="sw">asks</span> <span class="sw">you</span> <span class="sw">a</span> <span class="sw">question.</span>
+      </p>
     </section>
 
-    <!-- Features -->
-    <section class="section band" id="features">
-      <div class="wrap">
-        <h2>Built for how you actually work</h2>
+    <!-- How it works: pinned story -->
+    <section class="story wrap" id="how">
+      <h2 class="story-title reveal">Three steps. No typing.</h2>
+      <div class="story-grid">
+        <ol class="story-steps">
+          <li class="step is-active" data-step="1">
+            <h3>Listen</h3>
+            <p>Press <kbd>Alt</kbd> <kbd>R</kbd>. GhostCue hears your system audio, your microphone, or both, even the other side of a call through headphones.</p>
+            <div class="step-img"><img src="assets/settings.png" width="580" height="700" alt="Settings showing the Listen to option set to system audio" loading="lazy"></div>
+          </li>
+          <li class="step" data-step="2">
+            <h3>Wait for the pause</h3>
+            <p>It waits until the speaker stops, then decides whether that was a question. Small talk is ignored, so the overlay stays quiet until it matters.</p>
+            <div class="step-img"><img src="assets/settings.png" width="580" height="700" alt="Settings showing the Answer after pause option" loading="lazy"></div>
+          </li>
+          <li class="step" data-step="3">
+            <h3>Read the answer</h3>
+            <p>Gemini streams the answer in seconds, with code in a snippet you can copy. Need to ask about something on screen? Select the area and it reads that too.</p>
+            <div class="step-img"><img src="assets/chat.png" width="578" height="702" alt="Chat window with a streamed answer and Python code" loading="lazy"></div>
+          </li>
+        </ol>
 
-        <div class="feature">
-          <div class="feature-text">
+        <div class="story-stage" aria-hidden="true">
+          <div class="panel is-active" data-panel="1">
+            <div class="shotwrap">
+              <img src="assets/settings.png" width="580" height="700" alt="">
+              <span class="ring ring-1"></span>
+            </div>
+          </div>
+          <div class="panel" data-panel="2">
+            <div class="shotwrap">
+              <img src="assets/settings.png" width="580" height="700" alt="">
+              <span class="ring ring-2"></span>
+            </div>
+          </div>
+          <div class="panel" data-panel="3">
+            <div class="shotwrap shotwrap-chat">
+              <img src="assets/chat.png" width="578" height="702" alt="">
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features: bento -->
+    <section class="section wrap" id="features">
+      <h2 class="reveal">Built for real conversations</h2>
+      <div class="bento">
+
+        <article class="tile tile-a reveal">
+          <div class="tile-copy">
+            <span class="tile-icon"><svg class="i" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M168,112a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h64A8,8,0,0,1,168,112Zm-8,24H96a8,8,0,0,0,0,16h64a8,8,0,0,0,0-16Zm72-8A104,104,0,0,1,79.12,219.82L45.07,231.17a16,16,0,0,1-20.24-20.24l11.35-34.05A104,104,0,1,1,232,128Zm-16,0A88,88,0,1,0,51.81,172.06a8,8,0,0,1,.66,6.54L40,216,77.4,203.53a7.85,7.85,0,0,1,2.53-.42,8,8,0,0,1,4,1.08A88,88,0,0,0,216,128Z"/></svg></span>
+            <h3>Answers only the questions</h3>
+            <p>In live listening mode it ignores statements and small talk, and replies once the speaker pauses.</p>
+          </div>
+          <img class="tile-img tile-img-chat" src="assets/chat.png" width="578" height="702" alt="Chat window with a spoken question and a written answer" loading="lazy">
+        </article>
+
+        <article class="tile tile-b reveal">
+          <div class="tile-copy">
+            <span class="tile-icon"><svg class="i" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M56,96v64a8,8,0,0,1-16,0V96a8,8,0,0,1,16,0ZM88,24a8,8,0,0,0-8,8V224a8,8,0,0,0,16,0V32A8,8,0,0,0,88,24Zm40,32a8,8,0,0,0-8,8V192a8,8,0,0,0,16,0V64A8,8,0,0,0,128,56Zm40,32a8,8,0,0,0-8,8v64a8,8,0,0,0,16,0V96A8,8,0,0,0,168,88Zm40-16a8,8,0,0,0-8,8v96a8,8,0,0,0,16,0V80A8,8,0,0,0,208,72Z"/></svg></span>
+            <h3>Hears both sides</h3>
+            <p>System audio catches the interviewer through your headphones. Your microphone catches you. Use either, or both.</p>
+          </div>
+          <ul class="chips" aria-label="Audio sources">
+            <li><svg class="i" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M155.51,24.81a8,8,0,0,0-8.42.88L77.25,80H32A16,16,0,0,0,16,96v64a16,16,0,0,0,16,16H77.25l69.84,54.31A8,8,0,0,0,160,224V32A8,8,0,0,0,155.51,24.81ZM32,96H72v64H32ZM144,207.64,88,164.09V91.91l56-43.55Zm54-106.08a40,40,0,0,1,0,52.88,8,8,0,0,1-12-10.58,24,24,0,0,0,0-31.72,8,8,0,0,1,12-10.58ZM248,128a79.9,79.9,0,0,1-20.37,53.34,8,8,0,0,1-11.92-10.67,64,64,0,0,0,0-85.33,8,8,0,1,1,11.92-10.67A79.83,79.83,0,0,1,248,128Z"/></svg>System audio</li>
+            <li><svg class="i" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M128,176a48.05,48.05,0,0,0,48-48V64a48,48,0,0,0-96,0v64A48.05,48.05,0,0,0,128,176ZM96,64a32,32,0,0,1,64,0v64a32,32,0,0,1-64,0Zm40,143.6V240a8,8,0,0,1-16,0V207.6A80.11,80.11,0,0,1,48,128a8,8,0,0,1,16,0,64,64,0,0,0,128,0,8,8,0,0,1,16,0A80.11,80.11,0,0,1,136,207.6Z"/></svg>Microphone</li>
+          </ul>
+        </article>
+
+        <article class="tile tile-c reveal">
+          <div class="tile-copy">
+            <span class="tile-icon"><svg class="i" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M53.92,34.62A8,8,0,1,0,42.08,45.38L61.32,66.55C25,88.84,9.38,123.2,8.69,124.76a8,8,0,0,0,0,6.5c.35.79,8.82,19.57,27.65,38.4C61.43,194.74,93.12,208,128,208a127.11,127.11,0,0,0,52.07-10.83l22,24.21a8,8,0,1,0,11.84-10.76Zm47.33,75.84,41.67,45.85a32,32,0,0,1-41.67-45.85ZM128,192c-30.78,0-57.67-11.19-79.93-33.25A133.16,133.16,0,0,1,25,128c4.69-8.79,19.66-33.39,47.35-49.38l18,19.75a48,48,0,0,0,63.66,70l14.73,16.2A112,112,0,0,1,128,192Zm6-95.43a8,8,0,0,1,3-15.72,48.16,48.16,0,0,1,38.77,42.64,8,8,0,0,1-7.22,8.71,6.39,6.39,0,0,1-.75,0,8,8,0,0,1-8-7.26A32.09,32.09,0,0,0,134,96.57Zm113.28,34.69c-.42.94-10.55,23.37-33.36,43.8a8,8,0,1,1-10.67-11.92A132.77,132.77,0,0,0,231.05,128a133.15,133.15,0,0,0-23.12-30.77C185.67,75.19,158.78,64,128,64a118.37,118.37,0,0,0-19.36,1.57A8,8,0,1,1,106,49.79,134,134,0,0,1,128,48c34.88,0,66.57,13.26,91.66,38.35,18.83,18.83,27.3,37.62,27.65,38.41A8,8,0,0,1,247.31,131.26Z"/></svg></span>
+            <h3>Hidden from screen share</h3>
+            <p>Zoom, Google Meet, Microsoft Teams, Discord and OBS do not capture the overlay. It can hide itself the moment a share starts.</p>
+          </div>
+          <ul class="apps" aria-label="Apps that do not capture the overlay">
+            <li><img src="assets/logos/zoom.svg" alt="Zoom" height="26"></li>
+            <li><img src="assets/logos/googlemeet.svg" alt="Google Meet" height="26"></li>
+            <li><img src="assets/logos/discord.svg" alt="Discord" height="26"></li>
+            <li><img src="assets/logos/obsstudio.svg" alt="OBS Studio" height="26"></li>
+          </ul>
+        </article>
+
+        <article class="tile tile-d reveal">
+          <div class="tile-copy">
+            <span class="tile-icon"><svg class="i" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M240,192a8,8,0,0,1-8,8H200v32a8,8,0,0,1-16,0V200H64a8,8,0,0,1-8-8V72H24a8,8,0,0,1,0-16H56V24a8,8,0,0,1,16,0V184H232A8,8,0,0,1,240,192ZM96,72h88v88a8,8,0,0,0,16,0V64a8,8,0,0,0-8-8H96a8,8,0,0,0,0,16Z"/></svg></span>
+            <h3>Reads what is on your screen</h3>
+            <p>Press the shortcut, drag over a question, and GhostCue sends just that area to Gemini. There is no OCR step to wait for.</p>
+          </div>
+          <div class="keys" aria-label="Control Shift A">
+            <kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>A</kbd>
+          </div>
+        </article>
+
+        <article class="tile tile-e reveal">
+          <div class="tile-copy">
+            <span class="tile-icon"><svg class="i" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M152,96H104a8,8,0,0,0-8,8v48a8,8,0,0,0,8,8h48a8,8,0,0,0,8-8V104A8,8,0,0,0,152,96Zm-8,48H112V112h32Zm88,0H216V112h16a8,8,0,0,0,0-16H216V56a16,16,0,0,0-16-16H160V24a8,8,0,0,0-16,0V40H112V24a8,8,0,0,0-16,0V40H56A16,16,0,0,0,40,56V96H24a8,8,0,0,0,0,16H40v32H24a8,8,0,0,0,0,16H40v40a16,16,0,0,0,16,16H96v16a8,8,0,0,0,16,0V216h32v16a8,8,0,0,0,16,0V216h40a16,16,0,0,0,16-16V160h16a8,8,0,0,0,0-16Zm-32,56H56V56H200v95.87s0,.09,0,.13,0,.09,0,.13V200Z"/></svg></span>
             <h3>Setup that fits your PC</h3>
-            <p>On first launch GhostCue checks your processor, memory and graphics card, then recommends a speech model that suits them. A gaming laptop gets a faster, more accurate model. An older PC gets a lighter one that stays responsive.</p>
-            <p>Nothing is installed until you approve the list, and you see the download sizes first.</p>
+            <p>A first-run scan checks your processor, memory and graphics card, then recommends a speech model. You approve every download.</p>
           </div>
-          <img class="shot" src="assets/wizard-system.png" width="700" height="850" alt="GhostCue setup screen showing detected hardware and a recommended Whisper model with download sizes">
-        </div>
+          <img class="tile-img tile-img-wiz" src="assets/wizard-system.png" width="700" height="850" alt="Setup screen showing detected hardware and a recommended speech model" loading="lazy">
+        </article>
 
-        <div class="feature feature-flip">
-          <div class="feature-text">
-            <h3>Choose what it listens to and when it answers</h3>
-            <p>Pick system audio, microphone or both. Set how long the speaker must pause before GhostCue replies, from one to three seconds, and choose whether answers appear in the chat window, the overlay, or both.</p>
-            <ul class="ticks">
-              <li>Detects the programming language on its own</li>
-              <li>Area select for questions that are on screen</li>
-              <li>Works with Google Gemini, using your own key</li>
-            </ul>
+        <article class="tile tile-f reveal">
+          <div class="tile-copy">
+            <span class="tile-icon"><svg class="i" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M224,128a96,96,0,0,1-94.71,96H128A95.38,95.38,0,0,1,62.1,197.8a8,8,0,0,1,11-11.63A80,80,0,1,0,71.43,71.39a3.07,3.07,0,0,1-.26.25L44.59,96H72a8,8,0,0,1,0,16H24a8,8,0,0,1-8-8V56a8,8,0,0,1,16,0V85.8L60.25,60A96,96,0,0,1,224,128Z"/></svg></span>
+            <h3>Remembers, and forgives</h3>
+            <p>Follow-ups keep their context. Clear the chat in one click, and Undo stays for eight seconds if you slip.</p>
           </div>
-          <img class="shot" src="assets/settings.png" width="580" height="700" alt="GhostCue settings on the Voice tab with listening source and answer pause options">
-        </div>
+          <img class="tile-undo" src="assets/undo.png" width="578" height="702" alt="Chat window right after clearing, with a Chat cleared message and an Undo button" loading="lazy">
+        </article>
+
+      </div>
+    </section>
+
+    <!-- Built with -->
+    <section class="built" aria-label="Built with">
+      <div class="marquee">
+        <ul class="marquee-track">
+          <li><img src="assets/logos/electron.svg" alt="Electron" height="30"></li><li><img src="assets/logos/googlegemini.svg" alt="Google Gemini" height="30"></li><li><img src="assets/logos/python.svg" alt="Python" height="30"></li><li><img src="assets/logos/pytorch.svg" alt="PyTorch" height="30"></li><li><img src="assets/logos/nvidia.svg" alt="NVIDIA CUDA" height="30"></li><li><img src="assets/logos/nodedotjs.svg" alt="Node.js" height="30"></li><li><img src="assets/logos/tailwindcss.svg" alt="Tailwind CSS" height="30"></li><li><img src="assets/logos/github.svg" alt="GitHub" height="30"></li><li aria-hidden="true"><img src="assets/logos/electron.svg" alt="" height="30"></li><li aria-hidden="true"><img src="assets/logos/googlegemini.svg" alt="" height="30"></li><li aria-hidden="true"><img src="assets/logos/python.svg" alt="" height="30"></li><li aria-hidden="true"><img src="assets/logos/pytorch.svg" alt="" height="30"></li><li aria-hidden="true"><img src="assets/logos/nvidia.svg" alt="" height="30"></li><li aria-hidden="true"><img src="assets/logos/nodedotjs.svg" alt="" height="30"></li><li aria-hidden="true"><img src="assets/logos/tailwindcss.svg" alt="" height="30"></li><li aria-hidden="true"><img src="assets/logos/github.svg" alt="" height="30"></li>
+        </ul>
       </div>
     </section>
 
     <!-- Privacy -->
     <section class="section wrap" id="privacy">
       <div class="privacy">
-        <div>
+        <div class="privacy-head reveal">
           <h2>Your voice stays on your PC</h2>
-          <p class="lede-sm">Speech is turned into text on your own computer using Whisper. There is no GhostCue server and no analytics.</p>
+          <p class="lede-sm">Speech becomes text on your own computer with Whisper. There is no GhostCue server and no analytics.</p>
         </div>
         <dl class="facts">
-          <div><dt>On your PC</dt><dd>Audio transcription, your settings, your chat history, your API key.</dd></div>
-          <div><dt>Sent to Google</dt><dd>The text of a question and any screenshot you capture, so Gemini can answer. You use your own key.</dd></div>
-          <div><dt>Never collected</dt><dd>Usage data, recordings, or anything about you by the publisher.</dd></div>
+          <div class="fact reveal"><dt>On your PC</dt><dd>Audio transcription, your settings, your chat history and your API key.</dd></div>
+          <div class="fact reveal"><dt>Sent to Google</dt><dd>The text of a question and any screenshot you capture, so Gemini can answer. You use your own key.</dd></div>
+          <div class="fact reveal"><dt>Checked on GitHub</dt><dd>Whether a newer version of GhostCue exists. Nothing about you is sent.</dd></div>
+          <div class="fact reveal"><dt>Never collected</dt><dd>Usage data, recordings, or anything about you by the publisher.</dd></div>
         </dl>
       </div>
     </section>
 
     <!-- Download -->
-    <section class="section band" id="download">
-      <div class="wrap download">
-        <div>
+    <section class="section wrap" id="download">
+      <div class="download reveal">
+        <div class="download-main">
           <h2>Get GhostCue</h2>
-          <p class="lede-sm">Windows 10 or 11. The installer asks before it adds anything, and the first-run setup walks you through the rest, including how to get your free Gemini key.</p>
+          <p class="lede-sm">Windows 10 or 11. The installer asks before it adds anything, and first-run setup helps you get your free Gemini key.</p>
           <div class="cta-row">
-            <a class="btn btn-primary" data-download href="https://github.com/Aman-0402/GhostCue/releases/download/v1.0.0/GhostCue-Setup-1.0.0.exe">Download the installer</a>
-            <a class="btn btn-quiet" href="https://github.com/Aman-0402/GhostCue">View the source</a>
+            <a class="btn btn-primary btn-lg" data-download href="https://github.com/Aman-0402/GhostCue/releases/download/v1.0.0/GhostCue-Setup-1.0.0.exe"><svg class="i" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M224,144v64a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V144a8,8,0,0,1,16,0v56H208V144a8,8,0,0,1,16,0Zm-101.66,5.66a8,8,0,0,0,11.32,0l40-40a8,8,0,0,0-11.32-11.32L136,124.69V32a8,8,0,0,0-16,0v92.69L93.66,98.34a8,8,0,0,0-11.32,11.32Z"/></svg>Download the installer</a>
+            <a class="btn btn-quiet btn-lg" href="https://github.com/Aman-0402/GhostCue">View the source</a>
           </div>
-          <p class="fineprint" id="dl-meta">Version 1.0.0 &middot; 83.5 MB &middot; Windows 10/11, 64-bit. <a href="https://github.com/Aman-0402/GhostCue/releases">All releases</a></p>
-          <p class="fineprint">SHA256: <span class="hash">ed479da532aa9b9e33a7aa743883b6f9969957ee0c472faa9cbaf357997d8f68</span></p>
+          <p class="fineprint" id="dl-meta" data-version="1.0.0">Version 1.0.0, 83.5 MB, for Windows 10/11 64-bit. <a href="https://github.com/Aman-0402/GhostCue/releases">All releases</a></p>
+          <p class="fineprint" id="dl-hash">SHA256 <span class="hash">ed479da532aa9b9e33a7aa743883b6f9969957ee0c472faa9cbaf357997d8f68</span></p>
         </div>
         <ul class="reqs">
           <li><strong>System</strong><span>Windows 10 or 11, 64-bit</span></li>
           <li><strong>Memory</strong><span>8 GB or more recommended</span></li>
           <li><strong>Graphics</strong><span>NVIDIA card optional, makes it faster</span></li>
           <li><strong>Disk</strong><span>About 0.5 to 4 GB, depending on the model</span></li>
-          <li><strong>Internet</strong><span>Needed for answers (Gemini) and first setup</span></li>
+          <li><strong>Internet</strong><span>Needed for answers and first setup</span></li>
         </ul>
       </div>
     </section>
 
     <!-- FAQ -->
     <section class="section wrap" id="faq">
-      <h2>Questions</h2>
-      <div class="faq">
-        <details>
-          <summary>Can I use it in a job interview or an exam?</summary>
-          <p>That depends on the rules of the interview, exam or meeting you are in. Many of them do not allow AI help. GhostCue is made for practice, meetings, lectures and learning. Where AI assistance is not allowed, using it is your decision and your risk.</p>
-        </details>
-        <details>
-          <summary>What does it cost?</summary>
-          <p>GhostCue itself is free to try. Answers come from Google Gemini, which you access with your own API key. Google offers a free tier with usage limits, which is enough for personal use.</p>
-        </details>
-        <details>
-          <summary>Do I need a powerful computer?</summary>
-          <p>No. The setup picks a speech model that matches your hardware. A modern NVIDIA graphics card makes transcription faster, but a regular laptop works with a lighter model.</p>
-        </details>
-        <details>
-          <summary>Does it work offline?</summary>
-          <p>Speech recognition does. Answers need an internet connection because Gemini runs in the cloud.</p>
-        </details>
-        <details>
-          <summary>What about Mac and Linux?</summary>
-          <p>The Windows installer is the supported download today. The source code also runs on macOS and Linux, though some features, such as capture hiding, depend on the platform.</p>
-        </details>
-        <details>
-          <summary>Why does Windows warn me about the installer?</summary>
-          <p>Until the installer is signed with a code-signing certificate, Windows may show an unknown publisher message. You can check the file against the SHA-256 checksum published with each release.</p>
-        </details>
+      <div class="faq-grid">
+        <h2 class="reveal">Questions</h2>
+        <div class="faq reveal">
+          <details>
+            <summary>Can I use it in a job interview or an exam?<svg class="i" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"/></svg></summary>
+            <p>That depends on the rules of the interview, exam or meeting you are in. Many do not allow AI help. GhostCue is made for practice, meetings, lectures and learning. Where AI assistance is not allowed, using it is your decision and your risk.</p>
+          </details>
+          <details>
+            <summary>What does it cost?<svg class="i" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"/></svg></summary>
+            <p>GhostCue is free to try. Answers come from Google Gemini, which you access with your own API key. Google offers a free tier with usage limits, which is enough for personal use.</p>
+          </details>
+          <details>
+            <summary>Do I need a powerful computer?<svg class="i" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"/></svg></summary>
+            <p>No. Setup picks a speech model that matches your hardware. A modern NVIDIA graphics card makes transcription faster, but a regular laptop works with a lighter model.</p>
+          </details>
+          <details>
+            <summary>Does it work offline?<svg class="i" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"/></svg></summary>
+            <p>Speech recognition does. Answers need an internet connection because Gemini runs in the cloud.</p>
+          </details>
+          <details>
+            <summary>What about Mac and Linux?<svg class="i" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"/></svg></summary>
+            <p>GhostCue is Windows only for now. Hiding the overlay from screen sharing and capturing system audio both rely on Windows features.</p>
+          </details>
+          <details>
+            <summary>Why does Windows warn me about the installer?<svg class="i" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"/></svg></summary>
+            <p>Until the installer is signed with a code-signing certificate, Windows may show an unknown publisher message. You can check the file against the SHA-256 checksum published with each release.</p>
+          </details>
+        </div>
       </div>
     </section>
 
   </main>
 
   <footer class="footer">
-    <div class="wrap footer-inner">
-      <p>&copy; 2026 Aman. Built on the open-source <a href="https://github.com/TechyCSR/OpenCluely">OpenCluely</a> project (Apache License 2.0).</p>
-      <nav aria-label="Legal and links">
-        <a href="https://github.com/Aman-0402/GhostCue/blob/main/docs/PRIVACY.md">Privacy</a>
-        <a href="https://github.com/Aman-0402/GhostCue/blob/main/docs/TERMS.md">Terms</a>
-        <a href="https://github.com/Aman-0402/GhostCue">GitHub</a>
-      </nav>
+    <div class="wrap">
+      <div class="footer-inner">
+        <p>&copy; 2026 Aman. Built on the open-source <a href="https://github.com/TechyCSR/OpenCluely">OpenCluely</a> project (Apache License 2.0).</p>
+        <nav aria-label="Legal and links">
+          <a href="https://github.com/Aman-0402/GhostCue/blob/main/docs/PRIVACY.md">Privacy</a>
+          <a href="https://github.com/Aman-0402/GhostCue/blob/main/docs/TERMS.md">Terms</a>
+          <a href="https://github.com/Aman-0402/GhostCue">GitHub</a>
+        </nav>
+      </div>
+      <p class="wordmark" aria-hidden="true">GhostCue</p>
     </div>
   </footer>
-
-  <script src="script.js"></script>
 </body>
 </html>
