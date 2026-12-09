@@ -4,6 +4,16 @@ Invisible AI interview copilot. Electron desktop app. Overlay windows stay out o
 screen-share/recording capture; user asks by voice or screenshot, Gemini answers,
 response streams into overlay/chat.
 
+**Branding history**: OpenCluely (upstream, TechyCSR, Apache-2.0) -> Echoly -> **GhostCue** (current).
+Windows-only product (the owner has no Mac; system-audio loopback is Windows-only). Repo:
+`github.com/Aman-0402/GhostCue` (renamed from OpenCluely; old URLs redirect). Never push to `upstream`.
+Keep upstream credit in `NOTICE`/README.
+
+**Names that intentionally still say `opencluely`** (so existing users keep settings, the Whisper venv and
+history): `package.json` `name` (it decides the userData folder `%APPDATA%\opencluely`), the first-run
+sentinel `.opencluely-firstrun-completed`, the chat-history localStorage key and `updaterCacheDirName`.
+Do not rename them. Everything user-facing says GhostCue; appId is `com.ghostcue.app`.
+
 ## Tech Stack
 
 - **Runtime**: Node.js, Electron 29 (CommonJS, not ESM)
@@ -11,19 +21,20 @@ response streams into overlay/chat.
 - **Speech**: Local Whisper (Python CLI, via `.venv-whisper`) or Azure Speech — optional, picked via `SPEECH_PROVIDER`
 - **UI**: Plain HTML/CSS/JS windows (no framework) — `index.html`, `chat.html`, `llm-response.html`, `onboarding.html`, `settings.html`
 - **Styling**: Tailwind CSS (`tailwind.config.js`, `src/input.css`) + `src/styles/common.css`
-- **Packaging**: electron-builder (`npm run build:win|mac|linux`)
+- **Packaging**: electron-builder (`npm run build:win|mac|linux`); auto-update via `electron-updater` (GitHub provider)
+- **Tests**: Node's built-in runner, `npm test` (`node --test tests/*.test.js` — the glob is required on Node 22)
 - **Logging**: winston + winston-daily-rotate-file (`src/core/logger.js`)
 
 ## Run / Build
 
 ```bash
 npm install
-npm start          # env -u ELECTRON_RUN_AS_NODE electron .   (bash syntax — breaks in native PowerShell)
+npm start          # node scripts/start.js  (cross-platform; strips ELECTRON_RUN_AS_NODE, passes extra args to Electron)
 npm run dev         # same + --no-sandbox --disable-gpu
-npx electron . --no-sandbox --disable-gpu   # PowerShell-safe equivalent of dev
+npm test            # unit tests (system-profile recommendation tiers, listen-mode prompt)
 ```
 
-- `npm start`/`npm run dev` scripts use `env -u ...`, which is bash-only. On Windows, run via Git Bash/WSL, or use the `npx electron .` form directly in PowerShell.
+- `npm start`/`npm run dev` go through `scripts/start.js`, so they work in PowerShell, cmd and Git Bash.
 - `./setup.sh` (Git Bash/WSL/macOS/Linux) does full first-time setup: deps, `.env`, Whisper venv, launch.
 - `npm run build` / `build:win` / `build:mac` / `build:linux` → electron-builder, output in `dist/`.
 
@@ -37,14 +48,21 @@ speech-recognition.js       # renderer-side mic capture glue
 onboarding.js               # renderer script for onboarding.html (first-run wizard, incl. Whisper install UI)
 prompt-loader.js            # loads prompt templates from prompts/
 lib/                        # renderer helpers: markdown.js, mathrender.js
-webapp/                     # static marketing/landing site (index.html, style.css, script.js, og-image) — not part of the Electron app
+webapp/                     # static landing site (index.html, style.css, script.js, favicon.svg, assets/*.png screenshots) — not part of the Electron app, excluded from the installer
+docs/                       # PRIVACY.md, TERMS.md (drafts with placeholders, need a lawyer), RELEASE-CHECKLIST.md (DONE / YOU / LATER)
+downloads/                  # local copy of the installer (git-ignored) + SHA256SUMS.txt (tracked)
+tests/                      # node:test unit tests
+NOTICE                      # Apache-2.0 attribution to the original OpenCluely author
+.github/workflows/          # release.yml (tag push builds + releases), pages.yml (deploys webapp/ to GitHub Pages)
 build/                      # electron-builder resources: icon.ico (multi-size) + icon.png, generated from aman.png
 src/
   core/
     config.js               # reads/merges config + env vars
     first-run.js             # onboarding/first-run detection (checks .env, sentinel file)
     logger.js                 # winston logger factory (createServiceLogger)
-    whisper-installer.js       # bootstraps local Whisper venv
+    whisper-installer.js       # bootstraps local Whisper venv (optionally installs CUDA torch first via torchIndex)
+    system-profile.js          # detects CPU/RAM/GPU/driver/Python/VC++ runtime; recommends a Whisper model + install plan; installs Python
+    updater.js                 # electron-updater wiring (packaged builds only; GHOSTCUE_DISABLE_UPDATES=1 turns it off)
   managers/
     session.manager.js        # conversation/session memory
     window.manager.js          # creates/shows/hides/broadcasts to the 4 windows (main, chat, llmResponse, settings)
@@ -58,12 +76,12 @@ src/
 scripts/
   whisper_worker.py           # long-lived Python worker process for local transcription
   test-speech.js
-  post-install-nsis.nsh       # Windows installer hook: asks permission, installs Python 3.12 if missing
+  post-install-nsis.nsh       # Windows installer hook: asks permission, installs Python 3.12 and the VC++ runtime if missing
   post-install-deb.sh         # deb hook (no-op)
-  gen-og.js                   # generates webapp/og-image.png
+  gen-og.js                   # STALE: renders webapp/og-image.html, which no longer exists (safe to delete)
 prompts/                      # prompt templates (per skill/language), asar-unpacked in build
 assests/icons/                # stealth-mode icons (terminal/activity/settings) — note the misspelling "assests" is intentional/existing, not a typo to fix
-aman.png                      # the product logo (1254x1254); source for build/icon.*
+aman.png                      # the product logo (1254x1254); source for build/icon.*; excluded from the installer
 ```
 
 ## Key Conventions
@@ -81,16 +99,45 @@ aman.png                      # the product logo (1254x1254); source for build/i
 - **Cursor is forced to default everywhere** (`*, *:hover { cursor: default !important; }` in `src/styles/common.css`, plus inline in `llm-response.html`/`onboarding.html` since they don't load `common.css`) — no hand/pointer cursor on any clickable element, per product preference. This also removes the text-beam cursor in inputs/textareas; that's a known trade-off, not an oversight.
 - **Chat answer scroll behavior** (`chat.html`): a new assistant message scrolls its own top into view (`scrollIntoView({block:'start'})`), not the chat container's bottom. This is deliberate — snapping to the absolute bottom on a long answer used to force the user to scroll back up to read it from the start. Only the *first* appended piece of a rendered response scrolls (`addMessage`/`addCodeSnippet` take a `scroll` param) — code blocks appended after the text must not re-scroll past the text's top.
 
+- **Live listening mode** (system audio): the app should answer only questions it hears, after the speaker pauses.
+  `llm.service.js` `getIntelligentTranscriptionPrompt(..., { listenMode: true })` tells Gemini to reply exactly `[[IGNORE]]`
+  for statements. `main.js` `processTranscriptionWithLLM` holds the UI back until the stream shows the reply is not that marker
+  (`announce()`), sends `transcription-ignored` so `chat.html` hides its thinking dots, and suppresses the failure fallback.
+  The wait before answering is `LISTEN_PAUSE_MS` (default 1800; Settings -> Voice "Answer after pause": 1000/1800/3000).
+- **Clear chat has no confirmation**: it clears at once and shows an 8 s Undo toast (`#undoToast` in `chat.html`, snapshot of DOM + history).
+  End call and session-cleared clear without undo.
+- **First-run wizard** (`onboarding.html` / `onboarding.js`): welcome -> API key (guided, with clipboard paste + live key check) -> system scan ->
+  [speech choice -> whisper -> model download, only when the user picks "Choose something else"] -> finish. Stepper dots are dynamic.
+  Recommendation tiers live in `system-profile.js` `recommend()`: NVIDIA >=6 GB VRAM -> turbo/cuda; >=3.5 GB -> small/cuda; CPU: >=12 threads and
+>=15 GB -> small, >=6 threads and >=7.5 GB -> base, else tiny. Driver -> torch index: >=551 cu124, >=452 cu118, else CPU with a warning.
+  Nothing is installed without the user approving the listed items. Footer credit ("Built by Aman") is in the wizard and the landing page.
+- **Security**: every window has a CSP `<meta>` (`default-src 'self' file:`, inline script/style allowed, no remote connect). Add any new
+  remote origin there or it will be blocked. Run `npm audit` before releases.
+- **Logs** live in `~/.GhostCue/logs` (config.js / logger.js), not in userData.
+
 ## Packaging / Installer
 
-- Windows installer: `npx electron-builder --win nsis --x64` → `dist/GhostCue-Setup-1.0.0.exe` (NSIS, non-one-click, per-user, choose install dir, Desktop + Start Menu shortcuts). Full `npm run build:win` also builds `ia32` and `portable`. Mac/Linux builds must run on their own OS.
+- Windows installer: `npx electron-builder --win nsis --x64` → `dist/GhostCue-Setup-1.0.0.exe` (~87.6 MB; NSIS, non-one-click, per-user, choose install dir, Desktop + Start Menu shortcuts). **Always use this exact command**: full `npm run build:win` also builds `ia32` and `portable` (~173 MB each) that we do not ship. Mac/Linux are unsupported (never built or tested).
+- `build.files` excludes `webapp`, `docs`, `downloads`, `tests`, `.vscode`, `aman.png`, `*.md`, `.git`, `.env*`, venvs. After changing it, list the archive (`npx asar list dist/win-unpacked/resources/app.asar`) and check nothing private slipped in.
 - **Logo**: `aman.png` is the product logo. `build/icon.ico` (16–256px PNG frames) and `build/icon.png` (512) are generated from it and referenced by `win.icon`, `mac.icon`, `linux.icon`, and `nsis.installerIcon`/`uninstallerIcon`/`installerHeaderIcon`. Regenerate them if the logo changes (System.Drawing script, or any ICO tool). Without `win.icon` electron-builder logs `default Electron icon is used`.
 - **Stealth vs installer icon**: the installed exe/shortcuts use the aman logo, but at runtime stealth mode (`updateAppIcon` in `main.js`) swaps window/taskbar icon to `assests/icons/terminal.png` etc. Intentional.
 - **Dependency handling**: only real system dependency is Python 3.10+ (local Whisper). `scripts/post-install-nsis.nsh` (`customInstall`) checks `py -3` then `python`; if missing it shows a Yes/No prompt, then downloads Python 3.12.8 from python.org and runs it with `/passive InstallAllUsers=0 PrependPath=1` (per-user, no admin). Skipped in silent installs and on "No". ffmpeg is **not** needed on Windows — `whisper_worker.py` reads the app's PCM WAV directly.
 - The installer does **not** create the Whisper venv or pip-install `openai-whisper`. The onboarding wizard does that on first launch via `src/core/whisper-installer.js`, into `app.getPath("userData")/.venv-whisper` (models in `.whisper-models`). Reason: `app.setName()` stealth renames make the exact userData folder hard to predict from NSIS.
 - `package.json` `build.files` excludes `.env*`, `.venv-whisper`, `.whisper-models`; `prompts/**`, `assests/icons/**` and `scripts/whisper_worker.py` are `asarUnpack`ed so Python and file paths work.
 - Installer is **unsigned** (`win.sign: null`) → SmartScreen "unknown publisher" warning on other PCs.
-- The NSIS Python prompt was compiled but not run on a clean machine; test on a VM without Python after changing it.
+- The NSIS Python and VC++ prompts only show in interactive installs. They have **not** been exercised on a machine lacking Python/VC++ (the dev PC has both; a silent install skips them). Test on a VM or a fresh Windows user without Python after changing `post-install-nsis.nsh`.
+- **Install testing without a VM** (dev PC is Windows 11 Home: no Sandbox/Hyper-V): `GhostCue-Setup-1.0.0.exe /S /D=<dir>` installs silently into a scratch folder; launch `<dir>\GhostCue.exe --user-data-dir=<scratch> --remote-debugging-port=<port>` to get a first-run profile you can drive over CDP; uninstall with `"<dir>\Uninstall GhostCue.exe" /S _?=<dir>`. Verified this way: install, first-run wizard, system detection, venv creation + tiny-model download (CPU), uninstall cleanup.
+- Debug tip: this machine's own `%APPDATA%\opencluely` holds the dev user's real settings and a CUDA venv. Always pass `--user-data-dir` for experiments so you do not touch them.
+
+## Releasing
+
+1. `npm test`, then build with the command above and sanity-launch `dist/win-unpacked/GhostCue.exe` (isolated `--user-data-dir`).
+2. `sha256sum` the exe; put the hash in `downloads/SHA256SUMS.txt`, `webapp/index.html` (hash + size line) and the release notes.
+3. Release assets must be the exe, its `.blockmap` and `latest.yml` (the updater reads `latest.yml`). Binaries are git-ignored; they ship only through GitHub Releases.
+   Current release `v1.0.0` was created by hand with `gh release create` (no CI run); a pushed `v*` tag also triggers `release.yml`, which would overwrite assets with a CI build.
+4. Bumping `version` in `package.json` is needed for the updater to offer an update; the landing page buttons resolve the newest release asset at load time via the GitHub API.
+5. Landing page: `https://aman-0402.github.io/GhostCue/`, deployed by `pages.yml` on pushes touching `webapp/**`.
+6. The installer is unsigned: SmartScreen shows "Unknown publisher" until a code-signing certificate is bought. Open items live in `docs/RELEASE-CHECKLIST.md`.
 
 ## Skill / Prompt System
 
@@ -117,10 +164,11 @@ aman.png                      # the product logo (1254x1254); source for build/i
 
 ## Windows-Specific Gotchas
 
-- `env -u` in npm scripts is bash syntax — fails in native PowerShell/cmd. Use Git Bash, WSL, or call `electron .` directly.
+- Do not blanket-kill `electron.exe` when restarting: other Electron apps (VS Code, Claude desktop) share the name. Stop only processes whose command line mentions this repo and are not `--type=` children, plus the `whisper_worker` python.
+- Hidden/offscreen Electron windows cannot be screenshotted over CDP; make them visible or assert on the DOM instead.
 - `DXGI` capture errors (`IDXGIDuplicateOutput does not use RGBA...`) in logs during screen-share-hide polling are benign/cosmetic on some Windows/GPU combos — not a functional failure unless capture actually stops working.
 - Killing the app: `npm start` run inside an agent/VSCode-integrated shell dies when that shell's parent (e.g. VSCode) closes. For a persistent run, launch from a standalone terminal, or use a detached launcher — see `start-ghostcue.vbs`.
-- **`start-ghostcue.vbs`** (repo root) is a detached launcher a desktop shortcut can point at. It finds the project folder from its own location, then runs `node_modules\electron\dist\electron.exe .` hidden (no console window), so it survives the parent terminal/VSCode closing. It runs the current source tree (not a packaged build), so it needs no updates when app code changes. If `node_modules` is missing it shows a message asking for `npm install`. The shortcut icon is `build/shortcut.ico`.
+- **`start-ghostcue.vbs`** (repo root) is a detached launcher a desktop shortcut can point at. It finds the project folder from its own location, then runs `node_modules\electron\dist\electron.exe .` hidden (no console window), so it survives the parent terminal/VSCode closing. It runs the current source tree (not a packaged build), so it needs no updates when app code changes. If `node_modules` is missing it shows a message asking for `npm install`. The shortcut icon is `build/shortcut.ico`. The desktop shortcut is `GhostCue.lnk` pointing at it.
 
 ## Environment
 
@@ -128,4 +176,6 @@ aman.png                      # the product logo (1254x1254); source for build/i
 - `SPEECH_PROVIDER` — `whisper` or `azure`, optional (mic UI hides if unset).
 - `AZURE_SPEECH_KEY` / `AZURE_SPEECH_REGION` — required if `SPEECH_PROVIDER=azure`.
 - `WHISPER_COMMAND` / `WHISPER_MODEL` / `WHISPER_LANGUAGE` / `WHISPER_MODEL_DIR` — local Whisper config, if `SPEECH_PROVIDER=whisper`.
+- `LISTEN_PAUSE_MS` — silence before a heard question is answered (default 1800).
+- `GHOSTCUE_DISABLE_UPDATES=1` — turn off auto-update (use it for test instances of a packaged build).
 - Full `.env` template: `env.example`.
