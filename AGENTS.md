@@ -119,8 +119,8 @@ aman.png                      # the product logo (1254x1254); source for build/i
 
 - `env -u` in npm scripts is bash syntax — fails in native PowerShell/cmd. Use Git Bash, WSL, or call `electron .` directly.
 - `DXGI` capture errors (`IDXGIDuplicateOutput does not use RGBA...`) in logs during screen-share-hide polling are benign/cosmetic on some Windows/GPU combos — not a functional failure unless capture actually stops working.
-- Killing the app: `npm start` run inside an agent/VSCode-integrated shell dies when that shell's parent (e.g. VSCode) closes. For a persistent run, launch from a standalone terminal, or use a detached launcher — see `start-opencluely.vbs`.
-- **`start-opencluely.vbs`** (repo root) is a detached launcher a desktop shortcut can point at: `objShell.Run "cmd /c npx electron .", 0, False` — runs hidden (no console window), survives the parent terminal/VSCode closing. Originally had `--no-sandbox --disable-gpu`; **removed** — `--disable-gpu` forces software rendering and made the whole UI noticeably more sluggish than a plain `npm start`, and neither flag was actually needed for normal operation. Since it always runs `npx electron .` against the current source tree (not a packaged build), it needs no updates when app code changes — only touch it if the launch *command itself* needs to change.
+- Killing the app: `npm start` run inside an agent/VSCode-integrated shell dies when that shell's parent (e.g. VSCode) closes. For a persistent run, launch from a standalone terminal, or use a detached launcher — see `start-echoly.vbs`.
+- **`start-echoly.vbs`** (repo root) is a detached launcher a desktop shortcut can point at. It finds the project folder from its own location, then runs `node_modules\electron\dist\electron.exe .` hidden (no console window), so it survives the parent terminal/VSCode closing. It runs the current source tree (not a packaged build), so it needs no updates when app code changes. If `node_modules` is missing it shows a message asking for `npm install`. The shortcut icon is `build/shortcut.ico`.
 
 ## Environment
 
