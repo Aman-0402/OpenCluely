@@ -21,7 +21,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
   switchToSkills: () => ipcRenderer.invoke('switch-to-skills'),
   resizeWindow: (width, height) => ipcRenderer.invoke('resize-window', { width, height }),
   onChatVisibility: (callback) => ipcRenderer.on('chat-visibility', callback),
-  resizeChatWindow: (width, height) => ipcRenderer.invoke('resize-chat-window', { width, height }),
+  setChatBounds: (bounds) => ipcRenderer.invoke('set-chat-bounds', bounds),
   moveWindow: (deltaX, deltaY) => ipcRenderer.invoke('move-window', { deltaX, deltaY }),
   getWindowStats: () => ipcRenderer.invoke('get-window-stats'),
   

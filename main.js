@@ -580,8 +580,8 @@ class ApplicationController {
       return { success: true };
     });
 
-    ipcMain.handle("resize-chat-window", (event, { width, height }) => {
-      windowManager.fitChatWindow(width, height);
+    ipcMain.handle("set-chat-bounds", (event, bounds) => {
+      windowManager.setChatBounds(bounds);
       return { success: true };
     });
 

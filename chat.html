@@ -16,7 +16,7 @@
       }
       * { box-sizing: border-box; }
 
-      .chat-container { -webkit-app-region: drag; }
+      .chat-container { position: relative; }
       .chat-header { height: 44px; }
       .recording-indicator {
         width: 8px;
@@ -29,45 +29,19 @@
       @keyframes oc-pulse { 50% { opacity: 0.4; } }
 
 
-      /* ---- Header menu ---- */
-      .menu-wrap { position: relative; }
-      .menu {
-        position: absolute;
-        top: 32px;
-        right: 0;
-        min-width: 210px;
-        padding: var(--oc-s1);
-        border: 1px solid var(--oc-border-strong);
-        border-radius: var(--oc-r-md);
-        background: rgba(14, 16, 20, 0.96);
-        backdrop-filter: blur(24px);
-        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
-        z-index: var(--oc-z-popover);
-        transform-origin: top right;
-        animation: oc-in var(--oc-fast) var(--oc-ease);
-      }
-      .menu[hidden] { display: none; }
-      .menu-item {
-        display: flex;
-        align-items: center;
-        gap: var(--oc-s2);
-        width: 100%;
-        height: 30px;
-        padding: 0 var(--oc-s2);
-        border: 0;
-        border-radius: var(--oc-r-sm);
-        background: transparent;
-        color: var(--oc-text);
-        font: var(--oc-fs-sm)/1 var(--oc-font);
-        text-align: left;
-        transition: background var(--oc-fast) var(--oc-ease);
-      }
-      .menu-item i { width: 14px; text-align: center; color: var(--oc-text-dim); }
-      .menu-item .oc-kbd { margin-left: auto; }
-      .menu-item:hover, .menu-item:focus-visible { background: var(--oc-surface-2); outline: none; }
-      .menu-item--danger, .menu-item--danger i { color: var(--oc-danger); }
-      .menu-item--danger:hover { background: var(--oc-danger-soft); }
-      .menu-sep { height: 1px; margin: var(--oc-s1) 0; background: var(--oc-border); }
+      /* ---- Resize grips (invisible hit areas on the edges and corners) ---- */
+      .grip { position: absolute; z-index: 30; -webkit-app-region: no-drag; }
+      .grip[data-dir="n"]  { top: 0; left: 12px; right: 12px; height: 5px; cursor: ns-resize !important; }
+      .grip[data-dir="s"]  { bottom: 0; left: 12px; right: 12px; height: 6px; cursor: ns-resize !important; }
+      .grip[data-dir="w"]  { left: 0; top: 12px; bottom: 12px; width: 5px; cursor: ew-resize !important; }
+      .grip[data-dir="e"]  { right: 0; top: 12px; bottom: 12px; width: 6px; cursor: ew-resize !important; }
+      .grip[data-dir="nw"] { top: 0; left: 0; width: 14px; height: 14px; cursor: nwse-resize !important; }
+      .grip[data-dir="ne"] { top: 0; right: 0; width: 14px; height: 14px; cursor: nesw-resize !important; }
+      .grip[data-dir="sw"] { bottom: 0; left: 0; width: 14px; height: 14px; cursor: nesw-resize !important; }
+      .grip[data-dir="se"] { bottom: 0; right: 0; width: 16px; height: 16px; cursor: nwse-resize !important; }
+      .grip-mark { position: absolute; right: 4px; bottom: 4px; width: 10px; height: 10px; pointer-events: none;
+        background: linear-gradient(135deg, transparent 50%, var(--oc-text-faint) 50%, var(--oc-text-faint) 58%, transparent 58%, transparent 72%, var(--oc-text-faint) 72%, var(--oc-text-faint) 80%, transparent 80%); opacity: 0.6; }
+      .clear-btn { gap: 6px; }
 
       /* ---- Message list ---- */
       .chat-messages {
@@ -103,6 +77,7 @@
       }
       .message {
         position: relative;
+        flex-shrink: 0; /* never squash messages together when the list overflows */
         max-width: 100%;
         word-break: break-word;
         overflow-wrap: anywhere;
@@ -167,7 +142,12 @@
 
       /* Assistant: open text on the window, no box. Reads like a document. */
       .message.assistant { display: block; }
-      .message.assistant .message-text { white-space: pre-wrap; }
+      /* Markdown already emits paragraph/list structure, so don't preserve raw newlines */
+      .message.assistant .message-text { white-space: normal; }
+      .message.assistant .message-text pre { white-space: pre-wrap; }
+      .message.assistant .message-text > :first-child { margin-top: 0; }
+      .message.assistant .message-text > :last-child { margin-bottom: 0; }
+      .message.assistant li > p { margin: 0; }
 
       .message.assistant *,
       .message.assistant pre,
@@ -423,18 +403,13 @@
           <div class="recording-indicator" id="recordingIndicator" title="Listening"></div>
         </div>
         <div class="oc-header-actions header-actions">
-          <div class="menu-wrap">
-            <button class="oc-btn oc-btn--ghost oc-btn--icon" id="menuBtn" title="More options" aria-label="More options" aria-haspopup="true" aria-expanded="false">
-              <i class="fas fa-ellipsis"></i>
-            </button>
-            <div class="menu" id="chatMenu" role="menu" hidden>
-              <button class="menu-item" role="menuitem" id="menuClear"><i class="fas fa-trash-can"></i> Clear chat history</button>
-              <button class="menu-item" role="menuitem" id="menuHide"><i class="fas fa-eye-slash"></i> Hide chat <span class="oc-kbd">Esc</span></button>
-              <div class="menu-sep"></div>
-              <button class="menu-item menu-item--danger" role="menuitem" id="menuQuit"><i class="fas fa-power-off"></i> Quit OpenCluely</button>
-            </div>
-          </div>
-          <button class="oc-btn oc-btn--ghost oc-btn--icon" id="hideChatBtn" title="Hide chat (Esc). Reopen with Ctrl/Cmd+Shift+C" aria-label="Hide chat">
+          <button class="oc-btn oc-btn--ghost clear-btn" id="clearBtn" title="Clear chat history" aria-label="Clear chat history">
+            <i class="fas fa-trash-can"></i> Clear
+          </button>
+          <button class="oc-btn oc-btn--ghost clear-btn" id="endChatBtn" title="Clear the chat and close it" aria-label="End chat">
+            <i class="fas fa-circle-stop"></i> End
+          </button>
+          <button class="oc-btn oc-btn--ghost oc-btn--icon" id="hideChatBtn" title="Hide chat (Esc). Reopen from the bar or Ctrl/Cmd+Shift+C" aria-label="Hide chat">
             <i class="fas fa-xmark"></i>
           </button>
         </div>
@@ -444,6 +419,12 @@
       <div class="interim-overlay" id="interimOverlay"></div>
 
       <div class="chat-messages" id="chatMessages"></div>
+
+      <div class="grip" data-dir="n"></div><div class="grip" data-dir="s"></div>
+      <div class="grip" data-dir="w"></div><div class="grip" data-dir="e"></div>
+      <div class="grip" data-dir="nw"></div><div class="grip" data-dir="ne"></div>
+      <div class="grip" data-dir="sw"></div><div class="grip" data-dir="se"></div>
+      <div class="grip-mark"></div>
 
       <div class="chat-input">
         <div class="input-container">
@@ -486,7 +467,7 @@
       const listeningIndicator = document.getElementById('listeningIndicator');
       const listeningDuration = document.getElementById('listeningDuration');
       const interimOverlay = document.getElementById('interimOverlay');
-      const clearHistoryBtn = document.getElementById('menuClear');
+      const clearHistoryBtn = document.getElementById('clearBtn');
 
       let isRecording = false;
       let isInteractive = true;
@@ -663,13 +644,40 @@
         }
       }
 
+      // markdown.js merges a bullet list that directly follows a numbered list
+      // (or the reverse) into one list. Put a sentinel paragraph between them
+      // so they stay separate; it is stripped after rendering.
+      function separateAdjacentLists(text) {
+        const lines = String(text).split('\n');
+        const out = [];
+        let lastType = null;
+        let sawBlank = false;
+        let inFence = false;
+        for (const line of lines) {
+          if (/^\s*(```|~~~)/.test(line)) inFence = !inFence;
+          if (!inFence) {
+            const type = /^\s*[-*+]\s+/.test(line) ? 'ul' : (/^\s*\d+[.)]\s+/.test(line) ? 'ol' : null);
+            if (type) {
+              if (lastType && lastType !== type && sawBlank) out.push('@@LISTBREAK@@', '');
+              lastType = type; sawBlank = false;
+            } else if (line.trim() === '') {
+              sawBlank = true;
+            } else if (!/^\s{2,}\S/.test(line)) {
+              lastType = null; sawBlank = false;
+            }
+          }
+          out.push(line);
+        }
+        return out.join('\n');
+      }
+
       // Markdown formatter using markdown.js library
       function formatMarkdown(text) {
         if (!text) return '';
         
         try {
           if (typeof markdown !== 'undefined' && markdown.toHTML) {
-            return markdown.toHTML(text);
+            return markdown.toHTML(separateAdjacentLists(text)).replace(/<p>@@LISTBREAK@@<\/p>/g, '');
           } else {
             console.warn('Markdown library not loaded, falling back to basic formatting');
             return text
@@ -1082,75 +1090,60 @@
         });
       }
 
-      // ---- Auto-fit the window to the content (main caps it at 45% of the screen) ----
+      // ---- Drag-to-resize grips (transparent windows can't resize natively on Windows) ----
       (function () {
-        const header = document.querySelector('.chat-header');
-        const composer = document.querySelector('.chat-input');
-        let timer = null;
-        let lastW = 0, lastH = 0;
-        const fit = () => {
-          if (!window.electronAPI || !window.electronAPI.resizeChatWindow || !chatMessages) return;
-          const first = chatMessages.firstElementChild;
-          const last = chatMessages.lastElementChild;
-          let contentH = 0;
-          if (first && last) {
-            const top = chatMessages.getBoundingClientRect().top;
-            contentH = last.getBoundingClientRect().bottom - top + chatMessages.scrollTop;
-          }
-          const pad = 32; // chat-messages vertical padding
-          const chrome = (header ? header.offsetHeight : 44) + (composer ? composer.offsetHeight : 80) + 2;
-          let wantH = Math.ceil(contentH + pad + chrome);
-          let widest = 0;
-          chatMessages.querySelectorAll('pre').forEach((p) => { widest = Math.max(widest, p.scrollWidth); });
-          const wantW = Math.ceil(Math.max(420, widest + 32 + 24));
-          if (Math.abs(wantW - lastW) < 4 && Math.abs(wantH - lastH) < 4) return;
-          lastW = wantW; lastH = wantH;
-          window.electronAPI.resizeChatWindow(wantW, wantH);
-        };
-        const schedule = () => { clearTimeout(timer); timer = setTimeout(fit, 120); };
-        if (chatMessages) {
-          new MutationObserver(schedule).observe(chatMessages, { childList: true, subtree: true, characterData: true });
-        }
-        window.addEventListener('load', schedule);
+        const grips = document.querySelectorAll('.grip');
+        grips.forEach((grip) => {
+          grip.addEventListener('pointerdown', (e) => {
+            if (!window.electronAPI || !window.electronAPI.setChatBounds) return;
+            e.preventDefault();
+            grip.setPointerCapture(e.pointerId);
+            const dir = grip.dataset.dir;
+            const start = {
+              mx: e.screenX, my: e.screenY,
+              x: window.screenX, y: window.screenY,
+              w: window.outerWidth, h: window.outerHeight
+            };
+            let raf = null, next = null;
+            const send = () => { raf = null; if (next) window.electronAPI.setChatBounds(next); };
+            const onMove = (ev) => {
+              const dx = ev.screenX - start.mx, dy = ev.screenY - start.my;
+              let x = start.x, y = start.y, w = start.w, h = start.h;
+              if (dir.includes('e')) w = start.w + dx;
+              if (dir.includes('s')) h = start.h + dy;
+              if (dir.includes('w')) { w = start.w - dx; x = start.x + dx; if (w < 300) { x = start.x + start.w - 300; } }
+              if (dir.includes('n')) { h = start.h - dy; y = start.y + dy; if (h < 240) { y = start.y + start.h - 240; } }
+              next = { x, y, width: w, height: h };
+              if (!raf) raf = requestAnimationFrame(send);
+            };
+            const onUp = (ev) => {
+              grip.removeEventListener('pointermove', onMove);
+              grip.removeEventListener('pointerup', onUp);
+              grip.removeEventListener('pointercancel', onUp);
+              try { grip.releasePointerCapture(ev.pointerId); } catch (_) {}
+            };
+            grip.addEventListener('pointermove', onMove);
+            grip.addEventListener('pointerup', onUp);
+            grip.addEventListener('pointercancel', onUp);
+          });
+        });
       })();
 
-      // ---- Hide / menu / quit ----
+      // ---- Hide / end chat ----
       (function () {
-        const menuBtn = document.getElementById('menuBtn');
-        const menu = document.getElementById('chatMenu');
         const hideBtn = document.getElementById('hideChatBtn');
-        const menuHide = document.getElementById('menuHide');
-        const menuQuit = document.getElementById('menuQuit');
-        const setMenu = (open) => {
-          if (!menu || !menuBtn) return;
-          menu.hidden = !open;
-          menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
-          if (open) { const first = menu.querySelector('.menu-item'); first && first.focus(); }
-        };
+        const endBtn = document.getElementById('endChatBtn');
         const hideChat = () => {
-          setMenu(false);
           try {
             if (window.electronAPI && window.electronAPI.closeWindow) window.electronAPI.closeWindow();
             else window.close();
           } catch (_) { try { window.close(); } catch (__) {} }
         };
-        menuBtn && menuBtn.addEventListener('click', (e) => { e.stopPropagation(); setMenu(menu.hidden); });
         hideBtn && hideBtn.addEventListener('click', hideChat);
-        menuHide && menuHide.addEventListener('click', hideChat);
-        clearHistoryBtn && clearHistoryBtn.addEventListener('click', () => setMenu(false));
-        menuQuit && menuQuit.addEventListener('click', () => {
-          setMenu(false);
-          try { if (window.electronAPI && window.electronAPI.quit) window.electronAPI.quit(); } catch (_) {}
-        });
-        document.addEventListener('click', (e) => {
-          if (menu && !menu.hidden && !menu.contains(e.target) && e.target !== menuBtn) setMenu(false);
-        });
-        // Esc: close the menu first, otherwise hide the chat window
-        document.addEventListener('keydown', (e) => {
-          if (e.key !== 'Escape') return;
-          if (menu && !menu.hidden) { setMenu(false); menuBtn && menuBtn.focus(); }
-          else hideChat();
-        });
+        // End chat: wipe the conversation, then close the window
+        endBtn && endBtn.addEventListener('click', () => { clearChatHistory(true); hideChat(); });
+        // Esc hides the chat
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') hideChat(); });
       })();
 
       // Global keyboard shortcuts

@@ -45,8 +45,8 @@ class WindowManager {
         title: 'OpenCluely'
       },
       chat: {
-        width: 420,
-        height: 320,
+        width: 460,
+        height: 560,
         file: 'chat.html',
         title: 'Chat'
       },
@@ -399,8 +399,8 @@ class WindowManager {
       // Chat window - frameless without window controls
       browserWindowOptions = {
         ...baseOptions,
-        minWidth: config.get('window.minWidth'),
-        minHeight: config.get('window.minHeight'),
+        minWidth: 300,
+        minHeight: 240,
         maxWidth: config.get('window.maxWidth'),
         maxHeight: config.get('window.maxHeight'),
         frame: false,
@@ -1411,30 +1411,22 @@ class WindowManager {
   }
 
   /**
-   * Fit the chat window to its content. Docked on the left side of the
-   * screen, never larger than 45% of the work area in either direction.
+   * Set chat window bounds from the renderer's drag-resize grips. Windows
+   * cannot resize transparent frameless windows natively, so the chat page
+   * drives resizing itself. The user owns the size; we only enforce a
+   * minimum and keep the window inside the current work area.
    */
-  fitChatWindow(width, height) {
+  setChatBounds(bounds = {}) {
     const win = this.windows.get('chat');
-    if (!win || win.isDestroyed() || this.isScreenBeingShared) return;
-
+    if (!win || win.isDestroyed()) return;
     const display = this.currentDisplay || screen.getPrimaryDisplay();
-    const { x, y, width: screenW, height: screenH } = display.workArea || display.workAreaSize;
-    const maxW = Math.floor(screenW * 0.45);
-    const maxH = Math.floor(screenH * 0.45);
-    const minW = Math.min(320, maxW);
-    const minH = Math.min(220, maxH);
-    const w = Math.max(minW, Math.min(maxW, Math.round(Number(width) || minW)));
-    const h = Math.max(minH, Math.min(maxH, Math.round(Number(height) || minH)));
-
-    win.setMinimumSize(minW, minH);
-    win.setMaximumSize(maxW, maxH);
-
-    const topY = y + 70; // below the main bar
-    const newX = x + 20;
-    const newY = Math.max(topY, Math.min(topY, y + screenH - h));
-    win.setBounds({ x: Math.round(newX), y: Math.round(newY), width: w, height: h });
-    logger.debug('Chat window fitted', { width: w, height: h, maxW, maxH });
+    const wa = display.workArea || display.workAreaSize;
+    const minW = 300, minH = 240;
+    const w = Math.max(minW, Math.min(wa.width, Math.round(Number(bounds.width) || minW)));
+    const h = Math.max(minH, Math.min(wa.height, Math.round(Number(bounds.height) || minH)));
+    const x = Math.max(wa.x - w + 80, Math.min(wa.x + wa.width - 80, Math.round(Number(bounds.x) || 0)));
+    const y = Math.max(wa.y, Math.min(wa.y + wa.height - 40, Math.round(Number(bounds.y) || 0)));
+    win.setBounds({ x, y, width: w, height: h });
   }
 
   expandLLMWindow(contentMetrics = null) {
