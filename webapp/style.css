@@ -194,3 +194,5 @@ kbd {
   .js .reveal { opacity: 1; transform: none; transition: none; }
   .btn, .faq summary::after { transition: none; }
 }
+
+.hash { font-family: ui-monospace, Consolas, monospace; font-size: 12px; overflow-wrap: anywhere; }
