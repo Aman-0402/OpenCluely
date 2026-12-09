@@ -68,7 +68,7 @@
       #skillIndicator span { color: var(--oc-text); font-weight: 600; }
       #skillIndicator.non-interactive { opacity: 0.7; }
 
-      #infoButton {
+      #infoButton, #settingsButton {
         width: 24px;
         padding: 0;
         justify-content: center;
@@ -222,6 +222,9 @@
         </select>
       </div>
       <div class="command-separator"></div>
+      <div class="command-item" id="settingsButton" title="Settings and API key (Ctrl/Cmd+,)" role="button" aria-label="Open settings">
+        <i class="fas fa-gear"></i>
+      </div>
       <div class="command-item" id="infoButton" title="Shortcuts">
         <i class="fas fa-circle-info"></i>
       </div>

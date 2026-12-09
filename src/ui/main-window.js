@@ -369,6 +369,14 @@ class MainWindowUI {
         }
 
         // Info button / shortcuts popover
+        // Gear button opens Settings (API key, voice, etc.)
+        this.settingsButton = document.getElementById('settingsButton');
+        if (this.settingsButton) {
+            this.settingsButton.addEventListener('click', () => {
+                if (this.isInteractive) this.openSettings();
+            });
+        }
+
         if (this.infoButton && this.shortcutsPopover) {
             this.infoButton.addEventListener('click', (e) => {
                 if (!this.isInteractive) return;
