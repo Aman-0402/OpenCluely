@@ -229,8 +229,7 @@ jobs:
           mkdir -p release
           # Pick only the primary installer per platform. This intentionally drops:
           #   - Windows portable EXE (we ship the NSIS installer)
-          #   - .blockmap files (electron-updater diff metadata)
-          #   - latest-*.yml (electron-updater channel metadata)
+          #   - .blockmap files except the Windows installer's
           #   - Source archives (GitHub auto-generates these from the tag)
           #
           # The order below is the order files appear in the release page.
@@ -239,6 +238,11 @@ jobs:
           find artifacts -type f -name 'opencluely_*_amd64.deb' \
             -exec cp -v {} release/ \;
           find artifacts -type f -name '*.AppImage' \
+            -exec cp -v {} release/ \;
+          # The in-app updater reads these to find newer versions.
+          find artifacts -type f -name 'latest*.yml' \
+            -exec cp -v {} release/ \;
+          find artifacts -type f -name 'Echoly-Setup-*.exe.blockmap' \
             -exec cp -v {} release/ \;
           echo "--- Files selected for release ---"
           ls -la release/
