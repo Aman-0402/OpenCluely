@@ -1,7 +1,8 @@
 const path = require("path");
 const fs = require("fs");
 const { fileURLToPath } = require("url");
-const { app, BrowserWindow, globalShortcut, session, ipcMain } = require("electron");
+const { app, BrowserWindow, globalShortcut, session, ipcMain, screen, desktopCapturer, webContents } = require("electron");
+const { selectArea } = require("./src/managers/area-selector");
 
 // ── Resolve a stable .env location ──
 // In packaged builds process.cwd() is unstable and frequently read-only
@@ -386,11 +387,34 @@ class ApplicationController {
         callback(granted);
       }
     );
+
+    // System audio ("what you hear", e.g. the interviewer on a call) is
+    // captured through getDisplayMedia with WASAPI loopback on Windows. The
+    // video track is required by the API but is discarded by the renderer.
+    appSession.setDisplayMediaRequestHandler(async (request, callback) => {
+      try {
+        const requester = request.frame ? webContents.fromFrame(request.frame) : null;
+        if (!isTrustedAppContents(requester)) {
+          callback({});
+          return;
+        }
+        const sources = await desktopCapturer.getSources({ types: ["screen"], thumbnailSize: { width: 1, height: 1 } });
+        if (!sources.length) {
+          callback({});
+          return;
+        }
+        callback({ video: sources[0], audio: "loopback" });
+      } catch (error) {
+        logger.error("Display media request failed", { error: error.message });
+        callback({});
+      }
+    });
   }
 
   setupGlobalShortcuts() {
     const shortcuts = {
       "CommandOrControl+Shift+S": () => this.triggerScreenshotOCR(),
+      "CommandOrControl+Shift+A": () => this.triggerAreaCapture(),
       "CommandOrControl+Shift+V": () => windowManager.toggleVisibility(),
       "CommandOrControl+Shift+I": () => windowManager.toggleInteraction(),
       "CommandOrControl+Shift+C": () => windowManager.switchToWindow("chat"),
@@ -457,6 +481,7 @@ class ApplicationController {
 
   setupIPCHandlers() {
   ipcMain.handle("take-screenshot", () => this.triggerScreenshotOCR());
+  ipcMain.handle("area-capture", () => this.triggerAreaCapture());
   ipcMain.handle("list-displays", () => captureService.listDisplays());
   ipcMain.handle("capture-area", (event, options) => captureService.captureAndProcess(options));
     
@@ -566,7 +591,7 @@ class ApplicationController {
       if (mainWindow) {
         // Enforce horizontal constraints: min ~one icon, max original width
         const minW = 60;
-        const maxW = windowManager.windowConfigs?.main?.width || 520;
+        const maxW = Math.max(windowManager.windowConfigs?.main?.width || 520, 760);
         const clampedWidth = Math.max(minW, Math.min(maxW, Math.round(width || minW)));
         try {
           // Match content size to the DOM so no extra transparent area remains
@@ -1069,7 +1094,52 @@ class ApplicationController {
     windowManager.broadcastToAllWindows("skill-updated", { skill: newSkill });
   }
 
-  async triggerScreenshotOCR() {
+  /**
+   * Drag-to-select capture: freeze the screen, let the user draw a box, then
+   * send only that region to the model.
+   */
+  async triggerAreaCapture() {
+    if (!this.isReady) {
+      logger.warn("Area capture requested before application ready");
+      return;
+    }
+    if (this._areaSelecting) return;
+    this._areaSelecting = true;
+
+    try {
+      const display = screen.getDisplayNearestPoint(screen.getCursorScreenPoint());
+      const image = await captureService.captureDisplayImage(display);
+      const rect = await selectArea({ display, image });
+      if (!rect) {
+        logger.info("Area capture cancelled");
+        return;
+      }
+
+      // Selector gives DIP coordinates relative to the display; the image is physical pixels
+      const size = image.getSize();
+      const fx = size.width / display.bounds.width;
+      const fy = size.height / display.bounds.height;
+      const x = Math.max(0, Math.round(rect.x * fx));
+      const y = Math.max(0, Math.round(rect.y * fy));
+      const crop = {
+        x,
+        y,
+        width: Math.max(1, Math.min(size.width - x, Math.round(rect.width * fx))),
+        height: Math.max(1, Math.min(size.height - y, Math.round(rect.height * fy)))
+      };
+      const cropped = image.crop(crop);
+      logger.info("Area captured", { crop, display: display.id });
+
+      await this.triggerScreenshotOCR({ imageBuffer: cropped.toPNG(), mimeType: "image/png" });
+    } catch (error) {
+      logger.error("Area capture failed", { error: error.message });
+      this.broadcastOCRError(error.message);
+    } finally {
+      this._areaSelecting = false;
+    }
+  }
+
+  async triggerScreenshotOCR(preCaptured = null) {
     if (!this.isReady) {
       logger.warn("Screenshot requested before application ready");
       return;
@@ -1080,7 +1150,7 @@ class ApplicationController {
     try {
       windowManager.showLLMLoading();
 
-  const capture = await captureService.captureAndProcess();
+  const capture = preCaptured || await captureService.captureAndProcess();
 
       if (!capture.imageBuffer || !capture.imageBuffer.length) {
         windowManager.hideLLMResponse();
@@ -1609,6 +1679,7 @@ class ApplicationController {
       whisperCaptureMode: process.env.WHISPER_CAPTURE_MODE ||
         (process.env.WHISPER_MANUAL_CAPTURE === "true" ? "manual" : "vad"),
       whisperResponseTarget: process.env.WHISPER_RESPONSE_TARGET || "both",
+      audioSource: ["mic", "system", "both"].includes(process.env.AUDIO_SOURCE) ? process.env.AUDIO_SOURCE : "system",
       whisperSegmentMs: process.env.WHISPER_SEGMENT_MS || "4000",
       geminiKey: process.env.GEMINI_API_KEY || "",
 
@@ -1667,6 +1738,9 @@ class ApplicationController {
       }
       if (["manual", "vad"].includes(settings.whisperCaptureMode)) {
         envUpdates.WHISPER_CAPTURE_MODE = settings.whisperCaptureMode;
+      }
+      if (["mic", "system", "both"].includes(settings.audioSource)) {
+        envUpdates.AUDIO_SOURCE = settings.audioSource;
       }
       if (["chat", "overlay", "both"].includes(settings.whisperResponseTarget)) {
         envUpdates.WHISPER_RESPONSE_TARGET = settings.whisperResponseTarget;

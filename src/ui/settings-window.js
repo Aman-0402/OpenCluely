@@ -17,6 +17,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const whisperResponseTargetSelect = document.getElementById('whisperResponseTarget');
     const whisperSegmentMsInput = document.getElementById('whisperSegmentMs');
     const geminiKeyInput = document.getElementById('geminiKey');
+    const audioSourceSelect = document.getElementById('audioSource');
     const windowGapInput = document.getElementById('windowGap');
     const codingLanguageSelect = document.getElementById('codingLanguage');
     const activeSkillSelect = document.getElementById('activeSkill');
@@ -107,6 +108,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (whisperLanguageInput) whisperLanguageInput.value = settings.whisperLanguage || '';
         if (whisperDeviceSelect) whisperDeviceSelect.value = settings.whisperDevice || 'auto';
         if (whisperCaptureModeSelect) whisperCaptureModeSelect.value = settings.whisperCaptureMode || 'vad';
+        if (audioSourceSelect) audioSourceSelect.value = settings.audioSource || 'system';
         if (whisperResponseTargetSelect) whisperResponseTargetSelect.value = settings.whisperResponseTarget || 'both';
         if (whisperSegmentMsInput) whisperSegmentMsInput.value = settings.whisperSegmentMs || '';
         if (geminiKeyInput) geminiKeyInput.value = settings.geminiKey || '';
@@ -173,6 +175,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (whisperLanguageInput) settings.whisperLanguage = whisperLanguageInput.value;
         if (whisperDeviceSelect) settings.whisperDevice = whisperDeviceSelect.value;
         if (whisperCaptureModeSelect) settings.whisperCaptureMode = whisperCaptureModeSelect.value;
+        if (audioSourceSelect) settings.audioSource = audioSourceSelect.value;
         if (whisperResponseTargetSelect) settings.whisperResponseTarget = whisperResponseTargetSelect.value;
         if (whisperSegmentMsInput) settings.whisperSegmentMs = whisperSegmentMsInput.value;
         if (geminiKeyInput) settings.geminiKey = geminiKeyInput.value;
@@ -222,6 +225,7 @@ document.addEventListener('DOMContentLoaded', () => {
         whisperLanguageInput,
         whisperDeviceSelect,
         whisperCaptureModeSelect,
+        audioSourceSelect,
         whisperResponseTargetSelect,
         whisperSegmentMsInput,
         geminiKeyInput,

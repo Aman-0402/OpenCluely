@@ -369,6 +369,16 @@ class MainWindowUI {
         }
 
         // Info button / shortcuts popover
+        // Select button: drag a box on the screen and ask about just that area
+        this.areaButton = document.getElementById('areaButton');
+        if (this.areaButton) {
+            this.areaButton.addEventListener('click', () => {
+                if (this.isInteractive && window.electronAPI && window.electronAPI.areaCapture) {
+                    window.electronAPI.areaCapture();
+                }
+            });
+        }
+
         // Quit button exits the whole app
         this.quitButton = document.getElementById('quitButton');
         if (this.quitButton) {
@@ -389,8 +399,6 @@ class MainWindowUI {
                 window.electronAPI.onChatVisibility((event, data) => {
                     const open = !!(data && data.visible);
                     this.chatButton.classList.toggle('is-open', open);
-                    const label = this.chatButton.querySelector('span');
-                    if (label) label.textContent = open ? 'Close chat' : 'Chat';
                     this.chatButton.title = open ? 'Close chat (Ctrl/Cmd+Shift+C)' : 'Open chat (Ctrl/Cmd+Shift+C)';
                     // bar width changed with the label
                     this.resizeWindowToContent();
@@ -713,22 +721,52 @@ class MainWindowUI {
         try {
             this._stopRendererAudioCapture();
 
-            const stream = await navigator.mediaDevices.getUserMedia({
-                audio: {
-                    echoCancellation: true,
-                    noiseSuppression: true,
-                    autoGainControl: true,
-                    sampleRate: { ideal: 16000 }
+            // Which audio to listen to: mic, system (what you hear, e.g. the
+            // interviewer on a call, works with headphones) or both mixed.
+            let audioSource = 'system';
+            try {
+                const current = await window.electronAPI.getSettings();
+                if (current && ['mic', 'system', 'both'].includes(current.audioSource)) {
+                    audioSource = current.audioSource;
                 }
-            });
-            this._mediaStream = stream;
+            } catch (_) { /* keep default */ }
+
+            const streams = [];
+            if (audioSource === 'system' || audioSource === 'both') {
+                try {
+                    const display = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true });
+                    display.getVideoTracks().forEach((track) => track.stop());
+                    const audioTracks = display.getAudioTracks();
+                    if (audioTracks.length) streams.push(new MediaStream(audioTracks));
+                } catch (error) {
+                    logger.warn('System audio capture unavailable', {
+                        component: 'MainWindowUI',
+                        error: error.message
+                    });
+                }
+            }
+            if (audioSource === 'mic' || audioSource === 'both' || streams.length === 0) {
+                if (streams.length === 0 && audioSource === 'system') {
+                    this.showNotification('System audio unavailable, using the microphone', 'warning');
+                }
+                const mic = await navigator.mediaDevices.getUserMedia({
+                    audio: {
+                        echoCancellation: true,
+                        noiseSuppression: true,
+                        autoGainControl: true,
+                        sampleRate: { ideal: 16000 }
+                    }
+                });
+                streams.push(mic);
+            }
+            this._mediaStreams = streams;
+            logger.info('Audio capture source', { component: 'MainWindowUI', audioSource, streams: streams.length });
 
             const audioContext = new (window.AudioContext || window.webkitAudioContext)({
                 sampleRate: 16000
             });
             this._audioContext = audioContext;
 
-            const source = audioContext.createMediaStreamSource(stream);
             const bufferSize = 4096;
             const scriptNode = audioContext.createScriptProcessor(bufferSize, 1, 1);
             this._scriptNode = scriptNode;
@@ -746,7 +784,10 @@ class MainWindowUI {
                 window.electronAPI.sendAudioChunk(pcm16.buffer);
             };
 
-            source.connect(scriptNode);
+            // Several sources connected to one node are summed (mic + system mix)
+            streams.forEach((stream) => {
+                audioContext.createMediaStreamSource(stream).connect(scriptNode);
+            });
             scriptNode.connect(audioContext.destination);
 
             logger.info('Renderer audio capture started', { component: 'MainWindowUI' });
@@ -769,9 +810,9 @@ class MainWindowUI {
                 this._scriptNode.onaudioprocess = null;
                 this._scriptNode = null;
             }
-            if (this._mediaStream) {
-                this._mediaStream.getTracks().forEach((track) => track.stop());
-                this._mediaStream = null;
+            if (this._mediaStreams) {
+                this._mediaStreams.forEach((stream) => stream.getTracks().forEach((track) => track.stop()));
+                this._mediaStreams = null;
             }
             if (this._audioContext) {
                 this._audioContext.close().catch(() => {});

@@ -38,7 +38,7 @@ class WindowManager {
     
     this.windowConfigs = {
       main: {
-        width: 520,
+        width: 760,
         height: 35,
         useContentSize: true,
         file: 'index.html',

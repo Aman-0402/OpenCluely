@@ -104,6 +104,31 @@ class CaptureService {
     };
   }
 
+  /**
+   * Capture one display at its native (physical) resolution and return the
+   * nativeImage. Used by the area selector so crops stay sharp on scaled
+   * (HiDPI) displays.
+   */
+  async captureDisplayImage(display) {
+    const scale = display.scaleFactor || 1;
+    const width = Math.round(display.size.width * scale);
+    const height = Math.round(display.size.height * scale);
+    const sources = await desktopCapturer.getSources({
+      types: ['screen'],
+      thumbnailSize: { width, height }
+    });
+    if (!sources.length) throw new Error('No screen sources available for capture');
+    const source =
+      sources.find(s => s.display_id && String(s.display_id) === String(display.id)) ||
+      sources.find(s => {
+        const sz = s.thumbnail.getSize();
+        return sz.width === width && sz.height === height;
+      }) ||
+      sources[0];
+    if (!source.thumbnail || source.thumbnail.isEmpty()) throw new Error('Failed to capture screen image');
+    return source.thumbnail;
+  }
+
   _getTargetDisplay(displayId) {
     const all = screen.getAllDisplays();
     if (!all || all.length === 0) return screen.getPrimaryDisplay();
