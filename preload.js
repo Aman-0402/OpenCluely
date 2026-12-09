@@ -51,7 +51,10 @@ contextBridge.exposeInMainWorld('electronAPI', {
   openExternal: (url) => ipcRenderer.invoke('open-external', url),
   closeOnboarding: () => ipcRenderer.invoke('close-onboarding'),
   detectWhisper: () => ipcRenderer.invoke('detect-whisper'),
-  installWhisper: () => ipcRenderer.invoke('install-whisper'),
+  installWhisper: (options) => ipcRenderer.invoke('install-whisper', options),
+  detectSystem: () => ipcRenderer.invoke('detect-system'),
+  installPython: () => ipcRenderer.invoke('install-python'),
+  readClipboard: () => ipcRenderer.invoke('read-clipboard'),
   downloadWhisperModel: (modelName) => ipcRenderer.invoke('download-whisper-model', modelName),
   onInstallProgress: (callback) => {
     const wrapped = (_event, line) => {

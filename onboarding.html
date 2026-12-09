@@ -154,6 +154,41 @@
         .detect-row { display: flex; align-items: center; justify-content: space-between; gap: var(--oc-s3); padding: var(--oc-s3) var(--oc-s4); border: 1px solid var(--oc-border); border-radius: var(--oc-r-md); margin-bottom: var(--oc-s3); }
         .detect-row code { word-break: break-all; }
 
+        /* ── API key help ── */
+        .steps { list-style: none; counter-reset: step; display: flex; flex-direction: column; gap: var(--oc-s2); margin-bottom: var(--oc-s4); }
+        .steps li { counter-increment: step; display: flex; align-items: center; gap: var(--oc-s3); font-size: var(--oc-fs-sm); line-height: 1.5; color: var(--oc-text-dim); }
+        .steps li::before { content: counter(step); flex-shrink: 0; width: 20px; height: 20px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--oc-surface-2); color: var(--oc-text); font-size: var(--oc-fs-xs); font-weight: 600; }
+        .steps li strong { color: var(--oc-text); font-weight: 500; }
+        .input-row { display: flex; gap: var(--oc-s2); }
+        .input-row .input-wrap { flex: 1; }
+
+        /* ── System check ── */
+        .spec-list { border-top: 1px solid var(--oc-border); margin-bottom: var(--oc-s3); }
+        .spec-row { display: flex; align-items: center; gap: var(--oc-s3); padding: 6px 0; border-bottom: 1px solid var(--oc-border); font-size: var(--oc-fs-sm); }
+        .spec-row .spec-icon { width: 16px; text-align: center; color: var(--oc-text-faint); }
+        .spec-row .spec-label { width: 78px; flex-shrink: 0; color: var(--oc-text-dim); }
+        .spec-row .spec-value { flex: 1; min-width: 0; color: var(--oc-text); overflow-wrap: anywhere; }
+        .spec-row .spec-state { flex-shrink: 0; font-size: var(--oc-fs-xs); }
+        .spec-state.ok { color: var(--oc-ok); }
+        .spec-state.warn { color: var(--oc-warn); }
+        .scan-line { display: flex; align-items: center; gap: var(--oc-s3); padding: var(--oc-s4); border: 1px solid var(--oc-border); border-radius: var(--oc-r-md); color: var(--oc-text-dim); font-size: var(--oc-fs-sm); }
+        .plan-card { padding: var(--oc-s3) var(--oc-s4); border: 1px solid var(--oc-accent); border-radius: var(--oc-r-md); background: var(--oc-accent-soft); margin-bottom: var(--oc-s3); }
+        .plan-head { display: flex; align-items: center; gap: var(--oc-s2); margin-bottom: var(--oc-s2); }
+        .plan-badge { padding: 2px var(--oc-s2); border-radius: 999px; background: var(--oc-accent); color: #0b0d11; font-size: var(--oc-fs-xs); font-weight: 600; }
+        .plan-title { font-size: var(--oc-fs-md); font-weight: 600; }
+        .plan-why { font-size: var(--oc-fs-xs); line-height: 1.55; color: var(--oc-text-dim); margin-bottom: var(--oc-s3); }
+        .plan-warn { display: flex; gap: var(--oc-s2); margin-bottom: var(--oc-s3); padding: var(--oc-s2) var(--oc-s3); border-radius: var(--oc-r-md); background: rgba(250, 204, 21, 0.12); color: var(--oc-warn); font-size: var(--oc-fs-xs); line-height: 1.5; }
+        .task-list { list-style: none; display: flex; flex-direction: column; gap: 6px; margin-bottom: var(--oc-s3); }
+        .task { display: flex; align-items: center; gap: var(--oc-s2); font-size: var(--oc-fs-sm); }
+        .task .task-icon { width: 16px; text-align: center; color: var(--oc-text-faint); }
+        .task.running .task-icon { color: var(--oc-accent); }
+        .task.done .task-icon { color: var(--oc-ok); }
+        .task.fail .task-icon { color: var(--oc-danger); }
+        .task .task-label { flex: 1; }
+        .task .task-size { font-size: var(--oc-fs-xs); color: var(--oc-text-faint); font-variant-numeric: tabular-nums; }
+        .plan-note { font-size: var(--oc-fs-xs); color: var(--oc-text-dim); margin-bottom: var(--oc-s3); }
+        .plan-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--oc-s2); }
+
         /* ── Finish ── */
         .finish-card { text-align: center; }
         .finish-card .check { width: 52px; height: 52px; margin: var(--oc-s2) auto var(--oc-s4); display: flex; align-items: center; justify-content: center; border-radius: 50%; background: rgba(74, 222, 128, 0.16); color: var(--oc-ok); font-size: 22px; }
@@ -215,12 +250,7 @@
         </div>
 
         <!-- ── Stepper ── -->
-        <div class="stepper" id="stepper">
-            <div class="step-dot active"></div>
-            <div class="step-dot"></div>
-            <div class="step-dot"></div>
-            <div class="step-dot"></div>
-        </div>
+        <div class="stepper" id="stepper"></div>
 
         <!-- ── Content ── -->
         <div class="content">
@@ -249,31 +279,45 @@
             <section class="screen" data-screen="apikey">
                 <h1>Connect Google Gemini</h1>
                 <p class="subtitle">
-                    OpenCluely uses Google's Gemini to generate answers. You'll need a free API key.
+                    OpenCluely uses Google's Gemini to write answers. The key is free and takes about a minute to get.
                 </p>
 
+                <ol class="steps">
+                    <li><span>Open <strong>Google AI Studio</strong> and sign in with any Google account.</span></li>
+                    <li><span>Click <strong>Create API key</strong>, then copy it. It starts with <code>AIza</code>.</span></li>
+                    <li><span>Paste it below. We check that it works before moving on.</span></li>
+                </ol>
+
+                <div style="margin-bottom: var(--oc-s4);">
+                    <button class="btn" id="openStudioBtn" type="button">
+                        <i class="fas fa-arrow-up-right-from-square"></i> Open Google AI Studio
+                    </button>
+                </div>
+
                 <div class="field">
-                    <label for="geminiKey">Gemini API Key</label>
-                    <div class="input-wrap">
-                        <i class="fas fa-key icon"></i>
-                        <input
-                            type="password"
-                            id="geminiKey"
-                            class="input"
-                            placeholder="AIza…"
-                            autocomplete="off"
-                            spellcheck="false"
-                        >
-                        <button class="toggle-vis" id="toggleVis" type="button" title="Show / hide">
-                            <i class="fas fa-eye"></i>
+                    <label for="geminiKey">Gemini API key</label>
+                    <div class="input-row">
+                        <div class="input-wrap">
+                            <i class="fas fa-key icon"></i>
+                            <input
+                                type="password"
+                                id="geminiKey"
+                                class="input"
+                                placeholder="AIza..."
+                                autocomplete="off"
+                                spellcheck="false"
+                            >
+                            <button class="toggle-vis" id="toggleVis" type="button" title="Show / hide">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                        <button class="btn" id="pasteKeyBtn" type="button" title="Paste the key from your clipboard">
+                            <i class="fas fa-paste"></i> Paste
                         </button>
                     </div>
                     <div class="hint">
-                        Don't have one? Get a free key at
-                        <a href="https://aistudio.google.com/apikey" target="_blank" rel="noreferrer">
-                            aistudio.google.com/apikey
-                        </a>.
-                        It's stored locally in <code>.env</code> — never sent anywhere except Google.
+                        The key is stored only on this PC, in <code>.env</code>, and is sent only to Google.
+                        The free plan has usage limits, which is fine for personal use.
                     </div>
                     <div id="keyStatus" class="status-pill idle" style="display:none;">
                         <i class="fas fa-circle-info"></i>
@@ -281,6 +325,47 @@
                     </div>
                 </div>
 
+            </section>
+
+            <!-- SCREEN: System check -->
+            <section class="screen" data-screen="system">
+                <h1>Set up speech recognition</h1>
+                <p class="subtitle">
+                    OpenCluely transcribes voice on your PC. We check what this PC has and pick settings that fit it.
+                    Nothing is installed until you approve it below.
+                </p>
+
+                <div class="scan-line" id="scanLine">
+                    <span class="btn-spinner"><i class="fas fa-circle-notch fa-spin"></i></span>
+                    <span>Checking your hardware and software...</span>
+                </div>
+
+                <div id="scanResult" style="display:none;">
+                    <div class="spec-list" id="specList"></div>
+
+                    <div class="plan-card" id="planCard">
+                        <div class="plan-head">
+                            <span class="plan-badge" id="planBadge">Balanced</span>
+                            <span class="plan-title" id="planTitle"></span>
+                        </div>
+                        <div class="plan-why" id="planWhy"></div>
+                        <div class="plan-warn" id="planWarn" style="display:none;"></div>
+                        <ul class="task-list" id="taskList"></ul>
+                        <div class="plan-note" id="planNote"></div>
+                        <div class="plan-actions">
+                            <button class="btn primary" id="installPlanBtn" type="button">
+                                <i class="fas fa-download"></i> Install and continue
+                            </button>
+                            <button class="btn ghost" id="customizeBtn" type="button">Choose something else</button>
+                            <button class="btn ghost" id="skipSetupBtn" type="button">Skip for now</button>
+                            <button class="btn ghost" id="rescanBtn" type="button" title="Run the check again">
+                                <i class="fas fa-rotate"></i> Rescan
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="install-log" id="sysLog"></div>
             </section>
 
             <!-- SCREEN 3: Speech -->
@@ -392,7 +477,7 @@
                             <div class="choice-text">
                                 <div class="choice-title">Download Now</div>
                                 <div class="choice-desc">
-                                    Download the <code>turbo</code> model (~150 MB) now so it's ready when you need it. Recommended.
+                                    Download the <code id="modelNameNow">small</code> model now so it's ready when you need it. Recommended.
                                 </div>
                             </div>
                             <div class="choice-radio"></div>

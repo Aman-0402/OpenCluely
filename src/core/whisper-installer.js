@@ -23,6 +23,7 @@ const path = require('path');
 
 const PROBE_TIMEOUT_MS = 30000; // first `import whisper` (torch) is slow on a cold cache
 const INSTALL_TIMEOUT_MS = 300000; // pip downloads can be slow on cold cache
+const TORCH_INSTALL_TIMEOUT_MS = 2400000; // CUDA PyTorch is ~2.8 GB; allow 40 min
 
 /**
  * Run a command, streaming stdout/stderr lines to `onProgress` as they
@@ -232,7 +233,7 @@ class WhisperInstaller {
    * @param {(line: string) => void} [options.onProgress] Live output
    * @returns {Promise<{ok: boolean, command: string|null, message: string, logs: string}>}
    */
-  async install({ onProgress } = {}) {
+  async install({ onProgress, torchIndex = null } = {}) {
     const log = (line) => {
       if (typeof onProgress === 'function') onProgress(line);
     };
@@ -305,6 +306,25 @@ class WhisperInstaller {
       const msg = `Venv created but ${vp.python} is missing. Try deleting ${this.venvPath} and retrying.`;
       log(`! ${msg}`);
       return { ok: false, command: null, message: msg, logs: msg };
+    }
+
+    // Step 3a (optional): GPU build of PyTorch. Installed BEFORE openai-whisper
+    // so pip sees torch already satisfied and does not pull the CPU build from
+    // PyPI (which is what Windows gets by default). A failure here is not
+    // fatal: Whisper still works on the CPU.
+    if (torchIndex) {
+      log(`→ Installing PyTorch with GPU support (${torchIndex}). This is a large download (about 2.8 GB)…`);
+      const torchResult = await this.runExec(vp.python, [
+        '-m', 'pip', 'install', '--upgrade', 'torch', '--index-url', `https://download.pytorch.org/whl/${torchIndex}`,
+      ], {
+        timeout: TORCH_INSTALL_TIMEOUT_MS,
+        onProgress: log,
+      });
+      if (torchResult.ok) {
+        log('✓ GPU PyTorch installed');
+      } else {
+        log(`! GPU PyTorch could not be installed (${(torchResult.stderr || torchResult.error || '').toString().split('\n').pop()}). Continuing with the CPU version.`);
+      }
     }
 
     // Step 3: pip install into the venv
@@ -523,6 +543,29 @@ class WhisperInstaller {
         }
       } catch (_) { /* ignore */ }
     }
+    return this._findPythonInKnownLocations();
+  }
+
+  /**
+   * A Python that was installed a moment ago is not on this process's PATH
+   * yet (Windows only updates PATH for new processes). Look where the
+   * python.org installer puts it so the wizard can carry on without a restart.
+   */
+  _findPythonInKnownLocations() {
+    if (this.platform !== 'win32') return null;
+    const roots = [
+      path.join(process.env.LOCALAPPDATA || '', 'Programs', 'Python'),
+      process.env.ProgramFiles || 'C:\\Program Files',
+    ];
+    for (const root of roots) {
+      let dirs = [];
+      try { dirs = fs.readdirSync(root).filter((d) => /^Python3\d+/i.test(d)); } catch (_) { continue; }
+      dirs.sort().reverse();
+      for (const d of dirs) {
+        const exe = path.join(root, d, 'python.exe');
+        if (fs.existsSync(exe)) return exe;
+      }
+    }
     return null;
   }
 
@@ -617,7 +660,9 @@ class WhisperInstaller {
    * Get the expected model cache path inside our unified model dir.
    */
   _getModelPath(modelName) {
-    return path.join(this.modelDir, `${modelName}.pt`);
+    // openai-whisper stores "turbo" under its full checkpoint name.
+    const files = { turbo: 'large-v3-turbo' };
+    return path.join(this.modelDir, `${files[modelName] || modelName}.pt`);
   }
 }
 

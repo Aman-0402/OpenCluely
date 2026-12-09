@@ -6,9 +6,11 @@
  * everything via the electronAPI bridge exposed by preload.js:
  *
  *   1. Welcome
- *   2. Gemini API key entry + live connection test
- *   3. Speech provider choice (Whisper / Azure / Skip)
- *   4. Whisper detect + (optional) install — only shown when whisper
+ *   2. Gemini API key: guided steps, paste button, live connection test
+ *   3. System check: scan hardware/software, recommend a Whisper model and
+ *      device, install it after the user approves (Python, PyTorch, model)
+ *   4. Optional "choose something else": speech provider, Whisper install,
+ *      model download (the original manual screens)
  *   5. Star-the-repo prompt + summary
  */
 
@@ -32,7 +34,7 @@
   }
 
   const screens = $$('.screen');
-  const stepperDots = $$('.step-dot');
+  const stepperEl = $('#stepper');
   const stepBadge = $('#stepBadge');
   const backBtn = $('#backBtn');
   const nextBtn = $('#nextBtn');
@@ -54,22 +56,32 @@
     modelDownloading: false,
     modelDownloaded: false,
     finished: false,
+    // System check
+    plan: null,
+    profile: null,
+    customize: false, // user chose the manual speech screens
+    systemDone: false, // recommended setup installed
+    systemSkipped: false,
+    installingSystem: false,
+    keyTestFailed: false,
   };
 
-  // Screens are: welcome → apikey → speech → whisper? → finish
-  // The whisper screen is only visited if state.speechProvider === 'whisper'
-  const stepScreens = ['welcome', 'apikey', 'speech'];
+  // Screens: welcome → apikey → system → [speech → whisper → model-download] → finish
+  // The bracketed manual screens only appear if the user picks "Choose
+  // something else" on the system screen.
 
   // ── Step rendering ────────────────────────────────────────────────
-  function totalSteps() {
-    return stepScreens.length + (state.speechProvider === 'whisper' ? 1 : 0) + 1;
-  }
-
   function refreshStepper() {
-    const total = totalSteps();
+    const total = computeScreenOrder().length;
     const current = state.step + 1;
     stepBadge.textContent = `Step ${current} of ${total}`;
-    stepperDots.forEach((dot, i) => {
+    while (stepperEl.children.length < total) {
+      const d = document.createElement('div');
+      d.className = 'step-dot';
+      stepperEl.appendChild(d);
+    }
+    while (stepperEl.children.length > total) stepperEl.removeChild(stepperEl.lastChild);
+    Array.from(stepperEl.children).forEach((dot, i) => {
       dot.classList.remove('active', 'done');
       if (i < state.step) dot.classList.add('done');
       else if (i === state.step) dot.classList.add('active');
@@ -96,8 +108,9 @@
     // The primary action label changes by step
     if (name === 'welcome') nextBtn.innerHTML = 'Get started <i class="fas fa-arrow-right"></i>';
     else if (name === 'finish') nextBtn.innerHTML = 'Finish <i class="fas fa-check"></i>';
-    else if (name === 'whisper') nextBtn.innerHTML = 'Continue <i class="fas fa-arrow-right"></i>';
     else nextBtn.innerHTML = 'Continue <i class="fas fa-arrow-right"></i>';
+    // The system screen can only be passed after the setup is installed or skipped.
+    if (name === 'system') nextBtn.disabled = !canAdvance();
   }
 
   function navigate(direction) {
@@ -116,9 +129,11 @@
 
   // Order depends on choices — e.g. whisper path inserts the install screen.
   function computeScreenOrder() {
-    const out = ['welcome', 'apikey', 'speech'];
-    if (state.speechProvider === 'whisper') out.push('whisper');
-    if (state.speechProvider === 'whisper') out.push('model-download');
+    const out = ['welcome', 'apikey', 'system'];
+    if (state.customize) {
+      out.push('speech');
+      if (state.speechProvider === 'whisper') out.push('whisper', 'model-download');
+    }
     out.push('finish');
     return out;
   }
@@ -137,6 +152,8 @@
       case 'apikey':
         // A key already in .env is enough — don't force a re-entry.
         return !!state.geminiKey.trim() || state.geminiConfigured;
+      case 'system':
+        return state.systemDone;
       case 'speech':
         if (state.speechProvider === 'azure') {
           return !!state.azureKey.trim() && !!state.azureRegion.trim();
@@ -176,16 +193,53 @@
     txt.textContent = text;
   }
 
-  geminiInput.addEventListener('input', () => {
+  // Gemini keys look like AIza + 35 URL-safe characters.
+  const KEY_FORMAT = /^AIza[0-9A-Za-z_-]{35}$/;
+
+  function onKeyChanged() {
     state.geminiKey = geminiInput.value.trim();
+    state.keyTestFailed = false;
+    if (nextBtn && currentScreenName() === 'apikey') {
+      nextBtn.innerHTML = 'Continue <i class="fas fa-arrow-right"></i>';
+    }
     if (!state.geminiKey) {
       keyStatus.style.display = 'none';
-    } else if (keyStatus.classList.contains('success')) {
-      // Keep success state — they had a valid key, may be editing
+    } else if (KEY_FORMAT.test(state.geminiKey)) {
+      setKeyStatus('idle', 'Looks like a valid key. Click Continue to check it.');
     } else {
-      setKeyStatus('idle', 'Key entered');
+      setKeyStatus('idle', 'Keys usually start with AIza and are 39 characters long.');
     }
-  });
+  }
+
+  geminiInput.addEventListener('input', onKeyChanged);
+
+  const openStudioBtn = $('#openStudioBtn');
+  if (openStudioBtn) {
+    openStudioBtn.addEventListener('click', () => {
+      const url = 'https://aistudio.google.com/apikey';
+      if (window.electronAPI && window.electronAPI.openExternal) window.electronAPI.openExternal(url);
+      else window.open(url, '_blank');
+    });
+  }
+
+  const pasteKeyBtn = $('#pasteKeyBtn');
+  if (pasteKeyBtn) {
+    pasteKeyBtn.addEventListener('click', async () => {
+      let text = '';
+      try {
+        text = window.electronAPI && window.electronAPI.readClipboard
+          ? await window.electronAPI.readClipboard()
+          : await navigator.clipboard.readText();
+      } catch (_) { /* ignore */ }
+      text = (text || '').trim();
+      if (!text) {
+        setKeyStatus('error', 'The clipboard is empty. Copy the key in AI Studio first.');
+        return;
+      }
+      geminiInput.value = text;
+      onKeyChanged();
+    });
+  }
 
   toggleVis.addEventListener('click', () => {
     const showing = geminiInput.type === 'text';
@@ -402,6 +456,9 @@
       card.classList.toggle('selected', card.dataset.value === state.modelDownloadChoice);
     });
 
+    const nameEl = $('#modelNameNow');
+    if (nameEl) nameEl.textContent = (state.plan && state.plan.model) || 'small';
+
     // Re-enable continue button if a choice has been made and not actively downloading
     if (state.modelDownloadChoice && !state.modelDownloading) {
       nextBtn.disabled = false;
@@ -422,7 +479,7 @@
     }
 
     try {
-      const r = await window.electronAPI.downloadWhisperModel('small');
+      const r = await window.electronAPI.downloadWhisperModel((state.plan && state.plan.model) || 'small');
       state.modelDownloading = false;
       if (r.ok) {
         state.modelDownloaded = true;
@@ -447,6 +504,246 @@
     }
   }
 
+  // ── Wire up: System check screen ─────────────────────────────────
+  const scanLine = $('#scanLine');
+  const scanResult = $('#scanResult');
+  const specList = $('#specList');
+  const planBadge = $('#planBadge');
+  const planTitle = $('#planTitle');
+  const planWhy = $('#planWhy');
+  const planWarn = $('#planWarn');
+  const taskList = $('#taskList');
+  const planNote = $('#planNote');
+  const installPlanBtn = $('#installPlanBtn');
+  const customizeBtn = $('#customizeBtn');
+  const skipSetupBtn = $('#skipSetupBtn');
+  const rescanBtn = $('#rescanBtn');
+  const sysLog = $('#sysLog');
+
+  function sysAppend(line) {
+    sysLog.textContent += (sysLog.textContent ? '\n' : '') + line;
+    sysLog.scrollTop = sysLog.scrollHeight;
+  }
+
+  function formatSize(mb) {
+    return mb >= 1024 ? `${(mb / 1024).toFixed(1)} GB` : `${Math.round(mb)} MB`;
+  }
+
+  function el(tag, cls, text) {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text !== undefined) n.textContent = text;
+    return n;
+  }
+
+  function specRow(icon, label, value, stateText, stateCls) {
+    const row = el('div', 'spec-row');
+    const i = el('span', 'spec-icon');
+    i.innerHTML = `<i class="${icon}"></i>`;
+    row.append(i, el('span', 'spec-label', label), el('span', 'spec-value', value));
+    if (stateText) row.append(el('span', `spec-state ${stateCls || ''}`, stateText));
+    return row;
+  }
+
+  function renderSpecs(p) {
+    specList.textContent = '';
+    const gpu = p.gpu;
+    const gpuText = gpu ? `${gpu.name}${gpu.vramGb ? ` (${gpu.vramGb} GB)` : ''}` : 'None detected';
+    const rt = p.whisperRuntime || {};
+    specList.append(
+      specRow('fas fa-microchip', 'Processor', `${p.cpu.model} (${p.cpu.threads} threads)`),
+      specRow('fas fa-memory', 'Memory', `${p.ramGb} GB`),
+      specRow('fas fa-display', 'Graphics', gpuText,
+        gpu && gpu.vendor === 'nvidia' ? 'GPU capable' : 'CPU only',
+        gpu && gpu.vendor === 'nvidia' ? 'ok' : 'warn'),
+      specRow('fab fa-python', 'Python', p.python && p.python.found ? `Python ${p.python.version}` : 'Not found',
+        p.python && p.python.found && p.python.ok ? 'Ready' : 'Needs install',
+        p.python && p.python.found && p.python.ok ? 'ok' : 'warn'),
+      specRow('fas fa-wave-square', 'Whisper', rt.installed ? (rt.cuda ? 'Installed, GPU enabled' : 'Installed, CPU') : 'Not installed',
+        rt.installed ? 'Ready' : 'Needs install', rt.installed ? 'ok' : 'warn'),
+    );
+  }
+
+  function renderPlan(plan) {
+    const device = plan.device === 'cuda' ? 'your GPU' : 'your CPU';
+    planBadge.textContent = plan.tierLabel;
+    planTitle.textContent = `Whisper ${plan.model} model on ${device}`;
+    planWhy.textContent = plan.reasons.join(' ');
+    if (plan.warnings.length) {
+      planWarn.style.display = 'flex';
+      planWarn.textContent = plan.warnings.join(' ');
+    } else {
+      planWarn.style.display = 'none';
+    }
+    taskList.textContent = '';
+    plan.items.forEach((item) => {
+      const li = el('li', 'task');
+      li.dataset.id = item.id;
+      const icon = el('span', 'task-icon');
+      icon.innerHTML = '<i class="far fa-circle"></i>';
+      li.append(icon, el('span', 'task-label', item.label), el('span', 'task-size', formatSize(item.mb)));
+      taskList.appendChild(li);
+    });
+    planNote.textContent = plan.alreadyReady
+      ? 'The speech engine is already installed. Only the model is needed.'
+      : `About ${formatSize(plan.totalMb)} to download. After that it works offline.`;
+    installPlanBtn.innerHTML = plan.alreadyReady
+      ? '<i class="fas fa-check"></i> Use this setup'
+      : '<i class="fas fa-download"></i> Install and continue';
+  }
+
+  function setTask(id, status) {
+    const li = taskList.querySelector(`[data-id="${id}"]`);
+    if (!li) return;
+    li.className = `task ${status}`;
+    const icons = {
+      running: 'fas fa-circle-notch fa-spin',
+      done: 'fas fa-circle-check',
+      fail: 'fas fa-circle-xmark',
+      pending: 'far fa-circle',
+    };
+    li.querySelector('.task-icon').innerHTML = `<i class="${icons[status] || icons.pending}"></i>`;
+  }
+
+  function setSystemButtonsDisabled(disabled) {
+    [installPlanBtn, customizeBtn, skipSetupBtn, rescanBtn].forEach((b) => { if (b) b.disabled = disabled; });
+  }
+
+  async function runSystemScan() {
+    scanResult.style.display = 'none';
+    scanLine.style.display = 'flex';
+    sysLog.textContent = '';
+    state.plan = null;
+    let res = null;
+    try {
+      res = await window.electronAPI.detectSystem();
+    } catch (e) {
+      res = { ok: false, error: e.message || String(e) };
+    }
+    scanLine.style.display = 'none';
+    if (!res || !res.ok) {
+      // Scan failed: let the user continue without recommendations.
+      scanResult.style.display = 'block';
+      specList.textContent = '';
+      planBadge.textContent = 'Manual';
+      planTitle.textContent = 'Could not check this PC';
+      planWhy.textContent = 'You can still choose your speech setup yourself.';
+      planWarn.style.display = 'none';
+      taskList.textContent = '';
+      planNote.textContent = '';
+      installPlanBtn.style.display = 'none';
+      return;
+    }
+    installPlanBtn.style.display = '';
+    state.profile = res.profile;
+    state.plan = res.plan;
+    renderSpecs(res.profile);
+    renderPlan(res.plan);
+    scanResult.style.display = 'block';
+    setSystemButtonsDisabled(false);
+  }
+
+  let systemScanned = false;
+  function enterSystemScreen() {
+    if (systemScanned) return;
+    systemScanned = true;
+    runSystemScan();
+  }
+
+  async function runSystemInstall() {
+    const plan = state.plan;
+    if (!plan || state.installingSystem || state.systemDone) return;
+    state.installingSystem = true;
+    setSystemButtonsDisabled(true);
+    installPlanBtn.innerHTML = '<span class="spinner"></span> Installing...';
+    sysLog.textContent = '';
+    plan.items.forEach((i) => setTask(i.id, 'pending'));
+
+    let progressHandler = null;
+    if (window.electronAPI.onInstallProgress) {
+      progressHandler = (line) => sysAppend(line);
+      window.electronAPI.onInstallProgress(progressHandler);
+    }
+
+    let current = null;
+    try {
+      if (plan.needsPython) {
+        current = 'python';
+        setTask('python', 'running');
+        const r = await window.electronAPI.installPython();
+        if (!r.ok) throw new Error(r.message || 'Python install failed');
+        setTask('python', 'done');
+      }
+
+      let cmd = null;
+      if (plan.runtimeNeeded) {
+        current = 'runtime';
+        setTask('runtime', 'running');
+        const r = await window.electronAPI.installWhisper({ torchIndex: plan.torchIndex });
+        if (!r.ok) throw new Error(r.message || 'Whisper install failed');
+        cmd = r.command;
+        setTask('runtime', 'done');
+      } else {
+        const det = await window.electronAPI.detectWhisper();
+        if (det && det.found) cmd = det.command;
+      }
+
+      current = 'model';
+      setTask('model', 'running');
+      const m = await window.electronAPI.downloadWhisperModel(plan.model);
+      if (!m.ok) throw new Error(m.message || 'Model download failed');
+      setTask('model', 'done');
+
+      const payload = { speechProvider: 'whisper', whisperModel: plan.model, whisperDevice: 'auto' };
+      if (cmd) payload.whisperCommand = quoteCommandIfNeeded(cmd);
+      await window.electronAPI.saveSettings(payload);
+
+      state.whisperDetected = true;
+      state.whisperCmd = cmd;
+      state.modelDownloaded = true;
+      state.speechProvider = 'whisper';
+      state.systemDone = true;
+      sysAppend('\n✓ Speech recognition is ready.');
+      installPlanBtn.innerHTML = '<i class="fas fa-check-circle"></i> Installed';
+      installPlanBtn.classList.remove('primary');
+      installPlanBtn.classList.add('success');
+      installPlanBtn.disabled = true;
+      nextBtn.disabled = false;
+    } catch (e) {
+      if (current) setTask(current, 'fail');
+      sysAppend(`\n✗ ${e.message || e}`);
+      installPlanBtn.innerHTML = '<i class="fas fa-rotate-right"></i> Try again';
+      setSystemButtonsDisabled(false);
+    } finally {
+      state.installingSystem = false;
+      if (progressHandler && window.electronAPI.removeAllListeners) {
+        try { window.electronAPI.removeAllListeners('install-progress'); } catch (_) { /* ignore */ }
+      }
+    }
+  }
+
+  installPlanBtn.addEventListener('click', runSystemInstall);
+  rescanBtn.addEventListener('click', runSystemScan);
+
+  customizeBtn.addEventListener('click', () => {
+    state.customize = true;
+    nextBtn.disabled = false;
+    const order = computeScreenOrder();
+    const next = order[order.indexOf('system') + 1];
+    state.step = orderScreenToStep(next);
+    showScreen(next);
+  });
+
+  skipSetupBtn.addEventListener('click', () => {
+    state.systemSkipped = true;
+    state.customize = false;
+    const order = computeScreenOrder();
+    const finishName = order[order.length - 1];
+    state.step = orderScreenToStep(finishName);
+    showScreen(finishName);
+    populateSummary();
+  });
+
   // ── Wire up: Finish screen ────────────────────────────────────────
   function populateSummary() {
     const rows = [];
@@ -455,7 +752,13 @@
       value: (state.geminiKey || state.geminiConfigured) ? 'Configured' : 'Missing',
       cls: (state.geminiKey || state.geminiConfigured) ? 'ok' : 'skip',
     });
-    if (state.speechProvider === 'whisper') {
+    if (state.systemDone && state.plan) {
+      rows.push({
+        label: '<i class="fas fa-microphone"></i> Speech',
+        value: `Whisper ${state.plan.model} on ${state.plan.device === 'cuda' ? 'GPU' : 'CPU'}`,
+        cls: 'ok',
+      });
+    } else if (state.speechProvider === 'whisper') {
       rows.push({
         label: '<i class="fas fa-microphone"></i> Speech',
         value: state.whisperDetected ? `Whisper (${state.whisperCmd || 'cli'})` : 'Whisper (not installed)',
@@ -522,9 +825,27 @@
     // already saved geminiKey on test; do it here too if user skipped
     // testing.
     if (name === 'apikey' && state.geminiKey && window.electronAPI) {
+      nextBtn.disabled = true;
+      setKeyStatus('testing', 'Checking your key...');
+      let verified = false;
+      let reason = '';
       try {
         await window.electronAPI.saveSettings({ geminiKey: state.geminiKey });
-      } catch (_) { /* surfaced elsewhere */ }
+        const r = await window.electronAPI.testGeminiConnection();
+        verified = !!(r && r.success);
+        if (!verified) reason = String((r && r.error) || 'no reply from Google').slice(0, 120);
+      } catch (e) {
+        reason = String((e && e.message) || e).slice(0, 120);
+      }
+      nextBtn.disabled = false;
+      if (verified) {
+        setKeyStatus('success', 'Key works');
+      } else if (!state.keyTestFailed) {
+        state.keyTestFailed = true;
+        setKeyStatus('error', `Could not verify the key (${reason}). Check it, or click Continue again to keep it anyway.`);
+        nextBtn.innerHTML = 'Continue anyway <i class="fas fa-arrow-right"></i>';
+        return;
+      }
     }
     if (name === 'speech' && window.electronAPI) {
       try {
@@ -588,6 +909,7 @@
     // Compute new step index
     state.step = orderScreenToStep(nextName);
     showScreen(nextName);
+    if (nextName === 'system') enterSystemScreen();
     if (nextName === 'whisper') enterWhisperScreen();
     if (nextName === 'model-download') enterModelDownloadScreen();
     if (nextName === 'finish') populateSummary();

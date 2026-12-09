@@ -837,13 +837,68 @@ class ApplicationController {
       }
     });
 
+    // Scan hardware and software, then work out what we would recommend.
+    // Read-only: nothing is installed until the user approves the plan.
+    ipcMain.handle("detect-system", async () => {
+      try {
+        const systemProfile = require("./src/core/system-profile");
+        const { app } = require("electron");
+        const profile = await systemProfile.detectSystem({
+          installer: this.getWhisperInstaller(),
+          dataDir: app.getPath("userData"),
+        });
+        const plan = systemProfile.recommend(profile);
+        logger.info("System scan completed", {
+          cpuThreads: profile.cpu.threads,
+          ramGb: profile.ramGb,
+          gpu: profile.gpu && profile.gpu.name,
+          tier: plan.tier,
+          model: plan.model,
+          device: plan.device
+        });
+        return { ok: true, profile, plan };
+      } catch (e) {
+        logger.warn("System scan failed", { error: e.message });
+        return { ok: false, error: e.message };
+      }
+    });
+
+    // Download and run the python.org installer (Windows, current user only).
+    ipcMain.handle("install-python", async (event) => {
+      try {
+        const systemProfile = require("./src/core/system-profile");
+        const sender = event.sender;
+        return await systemProfile.installPython({
+          onProgress: (line) => {
+            try { sender.send("install-progress", line); } catch (_) { /* ignore */ }
+          },
+        });
+      } catch (e) {
+        return { ok: false, message: e.message };
+      }
+    });
+
+    // Let the wizard paste an API key without needing clipboard permissions.
+    ipcMain.handle("read-clipboard", () => {
+      try {
+        const { clipboard } = require("electron");
+        return clipboard.readText() || "";
+      } catch (_) {
+        return "";
+      }
+    });
+
     // Install Whisper. Streams progress lines back via `webContents.send`
     // so the renderer can paint them as they arrive.
-    ipcMain.handle("install-whisper", async (event) => {
+    ipcMain.handle("install-whisper", async (event, options) => {
       try {
         const installer = this.getWhisperInstaller();
         const sender = event.sender;
+        const torchIndex = options && /^cu\d+$/.test(String(options.torchIndex || ""))
+          ? String(options.torchIndex)
+          : null;
         const result = await installer.install({
+          torchIndex,
           onProgress: (line) => {
             try { sender.send("install-progress", line); } catch (_) { /* ignore */ }
           },
