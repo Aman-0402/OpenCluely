@@ -48,26 +48,26 @@
     steps.forEach(function (s) { stepObserver.observe(s); });
   }
 
-  // 4. Point the download buttons at the newest release. The links in the HTML
-  //    already work (they name v1.0.0), so if this fails nothing breaks.
-  if (window.fetch) {
-    fetch('https://api.github.com/repos/Aman-0402/GhostCue/releases/latest', { headers: { Accept: 'application/vnd.github+json' } })
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (rel) {
-        if (!rel || !rel.assets) return;
-        var exe = rel.assets.filter(function (a) { return /^GhostCue-Setup-.*\.exe$/.test(a.name); })[0];
-        if (!exe) return;
-        document.querySelectorAll('[data-download]').forEach(function (a) { a.href = exe.browser_download_url; });
-        var meta = document.getElementById('dl-meta');
-        if (meta) {
-          var mb = (exe.size / 1048576).toFixed(1);
-          var v = String(rel.tag_name || '').replace(/^v/, '');
-          meta.innerHTML = 'Version ' + v + ', ' + mb + ' MB, for Windows 10/11 64-bit. <a href="https://github.com/Aman-0402/GhostCue/releases">All releases</a>';
-        }
-        var hash = document.getElementById('dl-hash');
-        var shipped = meta && meta.getAttribute('data-version');
-        if (hash && shipped && v !== shipped) hash.hidden = true; // the hash in the page belongs to the version it shipped with
-      })
-      .catch(function () {});
+  // 4. "Copy message" buttons on the Get page.
+  document.querySelectorAll('[data-copy]').forEach(function (btn) {
+    var label = btn.querySelector('span');
+    var original = label ? label.textContent : '';
+    btn.addEventListener('click', function () {
+      var target = document.getElementById(btn.getAttribute('data-copy'));
+      var text = target ? target.textContent.trim() : '';
+      var done = function () {
+        if (label) { label.textContent = 'Copied'; setTimeout(function () { label.textContent = original; }, 1800); }
+      };
+      if (text && navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, function () {});
+      }
+    });
+  });
+
+  // 5. Close the mobile menu after picking a link or pressing Escape.
+  var menu = document.querySelector('details.menu');
+  if (menu) {
+    menu.addEventListener('click', function (e) { if (e.target.closest('a')) menu.open = false; });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') menu.open = false; });
   }
 })();

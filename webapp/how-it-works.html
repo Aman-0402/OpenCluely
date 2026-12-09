@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How it works: GhostCue</title>
+  <meta name="description" content="See how GhostCue listens, waits for the pause, spots the question and streams an answer, and the five steps that happen behind the scenes.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta property="og:title" content="How it works: GhostCue">
+  <meta property="og:description" content="See how GhostCue listens, waits for the pause, spots the question and streams an answer, and the five steps that happen behind the scenes.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://aman-0402.github.io/GhostCue/how-it-works.html">
+  <meta name="twitter:card" content="summary">
+  <meta name="theme-color" content="#14161b">
+  <meta name="color-scheme" content="dark">
+  <link rel="canonical" href="https://aman-0402.github.io/GhostCue/how-it-works.html">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="nav" id="top">
+    <div class="wrap nav-inner">
+      <a class="brand" href="index.html" aria-label="GhostCue home">
+        <svg class="brand-mark" viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><rect width="32" height="32" rx="8" fill="currentColor"/><path d="M21.36 11.5A7 7 0 1 0 23 16H16.5" fill="none" stroke="#14161b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>GhostCue</span>
+      </a>
+      <nav class="nav-links" aria-label="Main"><a href="features.html">Features</a><a href="how-it-works.html" aria-current="page">How it works</a><a href="privacy.html">Privacy</a><a href="faq.html">FAQ</a><a href="contact.html">Contact</a></nav>
+      <a class="btn btn-primary btn-sm nav-cta" href="get.html">Get GhostCue</a>
+      <details class="menu">
+        <summary aria-label="Open menu"><svg class="i" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128ZM40,72H216a8,8,0,0,0,0-16H40a8,8,0,0,0,0,16ZM216,184H40a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16Z"/></svg></summary>
+        <nav aria-label="Menu"><a href="index.html">Home</a><a href="features.html">Features</a><a href="how-it-works.html" aria-current="page">How it works</a><a href="privacy.html">Privacy</a><a href="faq.html">FAQ</a><a href="contact.html">Contact</a><a href="get.html">Get GhostCue</a></nav>
+      </details>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="page-head wrap">
+      
+      <h1 class="reveal">How GhostCue works</h1>
+      <p class="lede reveal">Three things happen while you stay in the conversation. Here is what you see, then what is going on behind it.</p>
+    </section>
+
+    <section class="story wrap" id="how">
+      <div class="story-grid">
+        <ol class="story-steps">
+          <li class="step is-active" data-step="1">
+            <h2>Listen</h2>
+            <p>Press <kbd>Alt</kbd> <kbd>R</kbd>. GhostCue hears your system audio, your microphone, or both, even the other side of a call through headphones.</p>
+            <div class="step-img"><img src="assets/settings.png" width="580" height="700" alt="Settings showing the Listen to option set to system audio" loading="lazy"></div>
+          </li>
+          <li class="step" data-step="2">
+            <h2>Wait for the pause</h2>
+            <p>It waits until the speaker stops, then decides whether that was a question. Small talk is ignored, so the overlay stays quiet until it matters.</p>
+            <div class="step-img"><img src="assets/settings.png" width="580" height="700" alt="Settings showing the Answer after pause option" loading="lazy"></div>
+          </li>
+          <li class="step" data-step="3">
+            <h2>Read the answer</h2>
+            <p>Gemini streams the answer in seconds, with code in a snippet you can copy. Need to ask about something on screen? Select the area and it reads that too.</p>
+            <div class="step-img"><img src="assets/chat.png" width="578" height="702" alt="Chat window with a streamed answer and Python code" loading="lazy"></div>
+          </li>
+        </ol>
+
+        <div class="story-stage" aria-hidden="true">
+          <div class="panel is-active" data-panel="1"><div class="shotwrap"><img src="assets/settings.png" width="580" height="700" alt=""><span class="ring ring-1"></span></div></div>
+          <div class="panel" data-panel="2"><div class="shotwrap"><img src="assets/settings.png" width="580" height="700" alt=""><span class="ring ring-2"></span></div></div>
+          <div class="panel" data-panel="3"><div class="shotwrap shotwrap-chat"><img src="assets/chat.png" width="578" height="702" alt=""></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section wrap">
+      <div class="inside">
+        <div class="inside-head reveal">
+          <h2>What happens inside</h2>
+          <p class="lede-sm">Every answer takes the same five steps. Only the question text or a screenshot leaves your PC.</p>
+        </div>
+        <ol class="flow">
+          <li class="flow-item reveal">
+            <h3>Capture</h3>
+            <p>Windows loopback capture records system audio. The microphone and screenshots are optional inputs. Voice-activity detection marks where an utterance starts and stops, so sentences are never cut on a timer.</p>
+          </li>
+          <li class="flow-item reveal">
+            <h3>Transcribe</h3>
+            <p>A persistent Python worker runs OpenAI Whisper on your PC, on the GPU when CUDA is available. Azure Speech is an optional cloud alternative.</p>
+          </li>
+          <li class="flow-item reveal">
+            <h3>Decide</h3>
+            <p>In listening mode the prompt tells Gemini to reply with a marker when nobody asked a question. The app keeps the interface quiet in that case and waits for your chosen pause before answering a real one.</p>
+          </li>
+          <li class="flow-item reveal">
+            <h3>Answer</h3>
+            <p>Gemini receives the text or image with the whole conversation so far. The reply streams token by token into the overlay, the chat window, or both.</p>
+          </li>
+          <li class="flow-item reveal">
+            <h3>Hide</h3>
+            <p>Every window uses the operating system's capture-exclusion flag, so it shows on your display but not in recordings or screen shares.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="section wrap">
+      <h2 class="reveal">The tech stack</h2>
+      <div class="stack reveal">
+        <dl>
+          <div><dt>Desktop</dt><dd>Electron 29 and Node.js</dd></div>
+          <div><dt>Interface</dt><dd>HTML, CSS and JavaScript with Tailwind CSS, no framework</dd></div>
+          <div><dt>AI answers</dt><dd>Google Gemini through the official SDK, with streaming and image input</dd></div>
+        </dl>
+        <dl>
+          <div><dt>Speech to text</dt><dd>OpenAI Whisper in a Python worker, or Azure Speech</dd></div>
+          <div><dt>Audio</dt><dd>Windows loopback capture and the Web Audio API</dd></div>
+          <div><dt>Packaging</dt><dd>electron-builder with an NSIS installer for Windows</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="wrap band-wrap">
+      <div class="cta-band reveal">
+        <div>
+          <h2>Try GhostCue, or buy it with a discount</h2>
+          <p class="lede-sm">Message us on WhatsApp and mention this website. We set you up and answer your questions.</p>
+        </div>
+        <div class="cta-row">
+          <a class="btn btn-primary btn-lg" href="https://wa.me/919852104967?text=Hi%2C%20I%20found%20GhostCue%20on%20your%20website%20and%20I%20would%20like%20to%20try%20it." target="_blank" rel="noopener"><svg class="i" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M187.58,144.84l-32-16a8,8,0,0,0-8,.5l-14.69,9.8a40.55,40.55,0,0,1-16-16l9.8-14.69a8,8,0,0,0,.5-8l-16-32A8,8,0,0,0,104,64a40,40,0,0,0-40,40,88.1,88.1,0,0,0,88,88,40,40,0,0,0,40-40A8,8,0,0,0,187.58,144.84ZM152,176a72.08,72.08,0,0,1-72-72A24,24,0,0,1,99.29,80.46l11.48,23L101,118a8,8,0,0,0-.73,7.51,56.47,56.47,0,0,0,30.15,30.15A8,8,0,0,0,138,155l14.61-9.74,23,11.48A24,24,0,0,1,152,176ZM128,24A104,104,0,0,0,36.18,176.88L24.83,210.93a16,16,0,0,0,20.24,20.24l34.05-11.35A104,104,0,1,0,128,24Zm0,192a87.87,87.87,0,0,1-44.06-11.81,8,8,0,0,0-6.54-.67L40,216,52.47,178.6a8,8,0,0,0-.66-6.54A88,88,0,1,1,128,216Z"/></svg>Try it first</a>
+          <a class="btn btn-quiet btn-lg" href="https://wa.me/919852104967?text=Hi%2C%20I%20found%20GhostCue%20on%20your%20website.%20I%20would%20like%20to%20buy%20it%20and%20get%20the%20website%20discount." target="_blank" rel="noopener">Buy with discount</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href="index.html" aria-label="GhostCue home">
+            <svg class="brand-mark" viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><rect width="32" height="32" rx="8" fill="currentColor"/><path d="M21.36 11.5A7 7 0 1 0 23 16H16.5" fill="none" stroke="#14161b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span>GhostCue</span>
+          </a>
+          <p>Live AI answers for calls, interviews and lectures. For Windows 10 and 11.</p>
+        </div>
+        <nav aria-label="Product"><h3>Product</h3><a href="features.html">Features</a><a href="how-it-works.html">How it works</a><a href="get.html">Get GhostCue</a></nav>
+        <nav aria-label="More"><h3>More</h3><a href="privacy.html">Privacy</a><a href="faq.html">FAQ</a><a href="contact.html">Contact</a></nav>
+        <nav aria-label="Legal"><h3>Legal</h3><a href="https://github.com/Aman-0402/GhostCue/blob/main/docs/PRIVACY.md">Privacy policy</a><a href="https://github.com/Aman-0402/GhostCue/blob/main/docs/TERMS.md">Terms</a></nav>
+      </div>
+      <p class="footer-note">&copy; 2026 Aman. Built on the open-source <a href="https://github.com/TechyCSR/OpenCluely">OpenCluely</a> project (Apache License 2.0).</p>
+      <p class="wordmark" aria-hidden="true">GhostCue</p>
+    </div>
+  </footer>
+</body>
+</html>
