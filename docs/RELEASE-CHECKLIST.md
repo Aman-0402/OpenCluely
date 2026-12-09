@@ -24,6 +24,7 @@ Status key: DONE = in the code now. YOU = needs your account, money or a decisio
 - LATER License keys and a trial period (after the model is chosen)
 
 ## Launch
-- YOU Landing page with your own name, domain, demo video and price (the `webapp/` folder still carries the original project's text and domain)
+- DONE Landing page draft in `webapp/` (real screenshots, no invented numbers or reviews)
+- YOU Landing page: add the price once you decide it, a demo video, a custom domain, and host it (GitHub Pages, Vercel or Netlify)
 - YOU Test the installer on clean machines: no Python, 8 GB RAM, AMD or Intel graphics only, offline
 - YOU Create a GitHub release: push a version tag so the release workflow builds and publishes it
